@@ -21,4 +21,5 @@ class MeetingMistNode implements MistNodeLike {
 
 export const rooms: RoomConsumers = createRoomConsumers(createSharedNodeScope(() => new MeetingMistNode()), {
   nodeIdStorageKey: NODE_ID_STORAGE_KEY,
+  retry: true,
 });

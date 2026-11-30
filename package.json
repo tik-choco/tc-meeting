@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tik-choco/mistai": "github:tik-choco-lab/mistai",
+    "@tik-choco/mistai": "^0.11.0-beta.3",
     "@tik-choco/mistlib": "0.7.1",
     "@tik-choco/mistlib-web": "0.3.0",
     "lucide-preact": "^0.577.0",

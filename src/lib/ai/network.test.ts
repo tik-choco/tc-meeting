@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import { createRoomConsumers } from "@tik-choco/mistai";
 import { rooms } from "./network";
+
+vi.mock("@tik-choco/mistai", async importOriginal => {
+  const actual = await importOriginal<typeof import("@tik-choco/mistai")>();
+  return { ...actual, createRoomConsumers: vi.fn(actual.createRoomConsumers) };
+});
+
 
 const state = vi.hoisted(() => ({
   node: { joinRoomAsync: vi.fn(), leaveRoom: vi.fn(), sendMessage: vi.fn() },
@@ -14,6 +21,10 @@ vi.mock("../mistClient", () => ({
 }));
 
 describe("network room adapter", () => {
+  it("enables failover by default for room consumers", () => {
+    expect(createRoomConsumers).toHaveBeenCalledWith(rooms.nodeScope, expect.objectContaining({ retry: true }));
+  });
+
   it("shares the application node and forwards room-scoped operations and events", async () => {
     state.node.joinRoomAsync.mockResolvedValue(undefined);
     state.getNode.mockResolvedValue(state.node);
@@ -38,8 +49,8 @@ describe("network room adapter", () => {
     relay(0, "peer", payload, "other-room");
     expect(firstEvent).not.toHaveBeenCalled();
     relay(0, "peer", payload, "room-a");
-    expect(firstEvent).toHaveBeenCalledWith(0, "peer", payload);
-    expect(secondEvent).toHaveBeenCalledWith(0, "peer", payload);
+    expect(firstEvent).toHaveBeenCalledWith(0, "peer", payload, "room-a");
+    expect(secondEvent).toHaveBeenCalledWith(0, "peer", payload, "room-a");
     first.leaveRoom("room-a");
     expect(state.node.leaveRoom).not.toHaveBeenCalled();
     second.leaveRoom("room-a");
