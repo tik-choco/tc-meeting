@@ -13,6 +13,7 @@ import { routeHash, writeHash } from '../lib/hashRoute';
 import { RecordingFields } from '../components/HomeFields';
 import { SttBanner } from '../components/SttBanner';
 import { ErrorNotice } from '../components/ErrorNotice';
+import type { Meeting } from '../types';
 import type { useImporter } from '../hooks/useImporter';
 
 const STORAGE_NOTICE_KEY = 'tc-meeting:storage-notice-dismissed';
@@ -36,6 +37,10 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
   const importDisabled = !!importer.progress || busy || active;
   const openImporter = () => fileRef.current?.click();
   const firstRecording = !loading && !dbError && items.length === 0;
+  const latestMeeting = items.reduce<Meeting | undefined>((latest, { meeting }) => {
+    if (meeting.status !== 'stopped' && meeting.status !== 'interrupted') return latest;
+    return !latest || Date.parse(meeting.updatedAt) > Date.parse(latest.updatedAt) ? meeting : latest;
+  }, undefined);
   function dismissStorageNotice() {
     setShowStorageNotice(false);
     try { localStorage.setItem(STORAGE_NOTICE_KEY, 'true'); }
@@ -66,6 +71,13 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
       <button type="button" class="icon-button" aria-label={t('dismiss')} onClick={dismissStorageNotice}><X size={16} aria-hidden="true" /></button>
     </div>}
     <SttBanner />
+    {latestMeeting && <div class="meeting-card">
+      <a class="meeting-link" href={routeHash({ page: 'meeting', id: latestMeeting.id })}>
+        <div class="meeting-icon"><AudioLines size={20} aria-hidden="true" /></div>
+        <div class="meeting-info"><span class="muted small">{t('reopenLatestMeeting')}</span><h3>{latestMeeting.title}</h3></div>
+        <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+    </div>}
     <div class="home-grid">
       <section class="card new-meeting"><div class="section-heading"><h2>{t('newMeeting')}</h2><Mic size={21} /></div>
         <form onSubmit={event => { event.preventDefault(); void start(); }}>

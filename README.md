@@ -27,7 +27,7 @@ Microphone capture requires a secure context (HTTPS or localhost) and browser pe
 1. In **New meeting**, enter a **Title** so you can find the test later. Set **Audio source** to **Microphone**.
 2. Select **Start recording**, allow microphone access if prompted, and speak for a few seconds.
 3. Select **Stop recording**. The meeting and its audio are saved in this browser.
-4. Select **Meetings** in the top navigation, then open your test meeting by title under **Your meetings**. Use the play button (**Play audio**) beside the saved segment to listen.
+4. On the **Meetings** screen, select your test meeting under **Reopen latest meeting**. Use the play button (**Play audio**) beside the saved segment to listen.
 
 You can record and listen before setting up speech recognition. Set it up in **Settings** when you want to transcribe the saved audio.
 

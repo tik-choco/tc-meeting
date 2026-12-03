@@ -11,7 +11,7 @@ export const en = {
   source: 'Audio source', mic: 'Microphone', 'mic+tab': 'Microphone + tab audio', microphone: 'Microphone device', defaultMic: 'System default', unnamedMic: 'Microphone {number}', refreshDevices: 'Refresh microphones', keepAudio: 'Keep audio after transcription',
   start: 'Start recording', importAudio: 'Import audio file', importingHint: 'Audio and video files · split into manageable segments', importing: 'Importing', cancel: 'Cancel',
   sttReady: 'Transcription is ready', sttMissing: 'Set up speech recognition to transcribe your meetings. You can record now; saved segments will be transcribed once configured.', configure: 'Open AI settings',
-  yourMeetings: 'Your meetings', emptyMeetings: 'Your conversations start here.', emptyMeetingsHint: 'Start a recording or import a file to create your first transcript.',
+  reopenLatestMeeting: 'Reopen latest meeting', yourMeetings: 'Your meetings', emptyMeetings: 'Your conversations start here.', emptyMeetingsHint: 'Start a recording or import a file to create your first transcript.',
   open: 'Open meeting', delete: 'Delete', deleteConfirm: 'Delete this meeting, its transcript and audio? This cannot be undone.',
   progress: '{done} / {total} segments', recording: 'Recording', paused: 'Paused', stopped: 'Stopped', interrupted: 'Interrupted',
   loading: 'Loading…', pause: 'Pause', resume: 'Resume', recordingResumed: 'Recording resumed', stop: 'Stop recording', continue: 'Continue recording', level: 'Microphone level', tabEnded: 'Tab audio sharing ended. Microphone recording continues.',
