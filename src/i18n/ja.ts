@@ -7,6 +7,7 @@ export const ja: Messages = {
   'error.tts-unsupported': '設定した音声はこのブラウザーでは利用できません。設定で別の音声を選択してください。',
   home: '会議', settings: '設定', theme: 'テーマを切り替え', light: 'ライト', dark: 'ダーク',
   storageOnboarding: '会議と音声はこのブラウザーにのみ保存されます。サイトデータを消去すると削除されます。文字起こしをバックアップするには、会議を開いて「エクスポート」を選んでください。',
+  firstRecordingHint: '音声認識を設定しなくても、録音して聞くことができます。', firstPlaybackHint: '「{play}」を選ぶと録音を聞けます。',
   newMeeting: '新しい会議', meeting: '会議', title: 'タイトル', language: '音声認識の言語', auto: '自動検出', source: '音声ソース', mic: 'マイク', 'mic+tab': 'マイク＋タブの音声', microphone: 'マイクデバイス', defaultMic: 'システムの既定', unnamedMic: 'マイク {number}', refreshDevices: 'マイク一覧を更新', keepAudio: '文字起こし後も音声を保存',
   start: '録音を開始', importAudio: '音声ファイルを取り込む', importingHint: '音声・動画ファイルを扱いやすい区間に分割', importing: '取り込み中', cancel: 'キャンセル',
   sttReady: '文字起こしの準備ができています', sttMissing: '文字起こしには音声認識の設定が必要です。先に録音して、設定後に保存済みの音声を文字起こしできます。', configure: 'AI 設定を開く',

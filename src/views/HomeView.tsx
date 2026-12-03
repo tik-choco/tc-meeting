@@ -16,7 +16,7 @@ import type { useImporter } from '../hooks/useImporter';
 
 const STORAGE_NOTICE_KEY = 'tc-meeting:storage-notice-dismissed';
 
-export function HomeView({ importer }: { importer: ReturnType<typeof useImporter> }) {
+export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<typeof useImporter>; onFirstRecording?: (id: string) => void }) {
   const { t, locale } = useLocale();
   const { items, loading, error: dbError } = useMeetings();
   const recording = useRecordingState();
@@ -32,6 +32,7 @@ export function HomeView({ importer }: { importer: ReturnType<typeof useImporter
   let supported = false;
   try { supported = isRecordingSupported(); } catch { /* The integration may still be initializing. */ }
   const active = recording.phase !== 'idle';
+  const firstRecording = !loading && !dbError && items.length === 0;
   function dismissStorageNotice() {
     setShowStorageNotice(false);
     try { localStorage.setItem(STORAGE_NOTICE_KEY, 'true'); }
@@ -46,6 +47,7 @@ export function HomeView({ importer }: { importer: ReturnType<typeof useImporter
     try {
       persistDefaults();
       const id = await startNewMeeting({ title: title.trim() || defaultTitle(), language: prefs.defaultLanguage, source: prefs.defaultSource, micDeviceId: prefs.micDeviceId || undefined, keepAudio: prefs.keepAudio, chunkProfile: prefs.chunkProfile, assist: { translateTo: prefs.translateTo, liveNotes: prefs.liveNotes, proofread: prefs.proofread } });
+      if (firstRecording) onFirstRecording?.(id);
       writeHash({ page: 'meeting', id });
     } catch (cause) { setError(cause); }
     finally { setBusy(false); }
@@ -68,6 +70,7 @@ export function HomeView({ importer }: { importer: ReturnType<typeof useImporter
           <RecordingFields prefs={prefs} onChange={setPrefs} />
           {!supported && <p class="muted">{t('recordingUnsupported')}</p>}
           <ErrorNotice error={error} onDismiss={() => setError(null)} />
+          {firstRecording && supported && <p class="muted small">{t('firstRecordingHint')}</p>}
           <button class="primary start-button" type="submit" disabled={busy || active || !!importer.progress || !supported}><Mic size={20} />{busy ? t('loading') : t('start')}</button>
         </form>
       </section>

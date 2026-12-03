@@ -23,6 +23,7 @@ function AppShell() {
   const { t, locale } = useLocale();
   const { theme, setTheme, toggleTheme } = useTheme();
   const [route, setRoute] = useState(readHash);
+  const [firstRecordingId, setFirstRecordingId] = useState<string>();
   const [error, setError] = useState<unknown>(null);
   const recording = useRecordingState();
   const importer = useImporter();
@@ -48,7 +49,7 @@ function AppShell() {
   return <div class="app-shell"><header class="app-header"><a class="app-header-brand" href="#/"><AudioLines size={22} />TC Meeting</a><nav class="app-tabs" aria-label={t('home')}><a class={`app-tab ${route.page === 'home' ? 'app-tab-active' : ''}`} href="#/" aria-label={t('home')} aria-current={route.page === 'home' ? 'page' : undefined}><House size={17} /><span>{t('home')}</span></a><a class={`app-tab ${route.page === 'settings' ? 'app-tab-active' : ''}`} href="#/settings" aria-label={t('settings')} aria-current={route.page === 'settings' ? 'page' : undefined}><Settings size={17} /><span>{t('settings')}</span></a></nav><button class="theme-toggle" onClick={toggleTheme} aria-label={t('theme')} title={t('theme')}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button></header>
     <RecordingBar state={recording} onError={setError} />
     {importer.progress && <aside class="import-bar" role="status"><span>{t('importing')}</span><progress value={Math.max(0, Math.min(1, importer.progress.ratio))} max={1} aria-label={t('importing')} /><span class="clock">{Math.round(importer.progress.ratio * 100)}%</span><button onClick={importer.cancel}>{t('cancel')}</button></aside>}
-    <main class="app-main" key={route.page === 'meeting' ? route.id : route.page}><div class="global-notices"><ErrorNotice error={error} onDismiss={() => setError(null)} /><ErrorNotice error={importer.error} onDismiss={importer.clearError} /></div><ScreenBoundary>{route.page === 'home' ? <HomeView importer={importer} /> : route.page === 'meeting' ? <MeetingView key={route.id} id={route.id} /> : <SettingsView theme={theme} setTheme={setTheme} />}</ScreenBoundary></main>
+    <main class="app-main" key={route.page === 'meeting' ? route.id : route.page}><div class="global-notices"><ErrorNotice error={error} onDismiss={() => setError(null)} /><ErrorNotice error={importer.error} onDismiss={importer.clearError} /></div><ScreenBoundary>{route.page === 'home' ? <HomeView importer={importer} onFirstRecording={setFirstRecordingId} /> : route.page === 'meeting' ? <MeetingView key={route.id} id={route.id} showPlaybackHint={firstRecordingId === route.id} /> : <SettingsView theme={theme} setTheme={setTheme} />}</ScreenBoundary></main>
     <ScreenBoundary><AiConnections settingsOpen={route.page === 'settings'} /></ScreenBoundary>
   </div>;
 }
