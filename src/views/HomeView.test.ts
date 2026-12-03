@@ -6,7 +6,7 @@ import { LocaleProvider } from '../hooks/useLocale';
 import { listMeetings, subscribeDb } from '../lib/db';
 import { startNewMeeting } from '../lib/session';
 import { messages, translator } from '../i18n';
-import type { Locale, Meeting } from '../types';
+import { AppError, type Locale, type Meeting } from '../types';
 vi.mock('../lib/session', () => ({
   getRecordingState: () => ({ phase: 'idle', meetingId: null, elapsedMs: 0, level: 0 }),
   subscribeRecording: () => () => {}, startNewMeeting: vi.fn().mockResolvedValue('new-meeting'),
@@ -80,6 +80,46 @@ describe('Home view', () => {
     await act(async () => buttons[0].click());
     expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ source: 'mic' }));
     expect(location.hash).toBe('#/m/new-meeting');
+  });
+  it('opens the existing picker after microphone denial and keeps the title for retry', async () => {
+    localStorage.setItem('tc-meeting:prefs-v1', '{"locale":"ja"}');
+    const t = translator('ja');
+    vi.mocked(startNewMeeting).mockRejectedValueOnce(new AppError('mic-denied'));
+    await mount();
+    const form = root.querySelector('form')!;
+    const title = form.querySelector('input')!;
+    title.value = 'Team notes';
+    await act(() => { title.dispatchEvent(new Event('input', { bubbles: true })); });
+    const submit = () => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await act(async () => { submit(); });
+
+    const notice = form.querySelector('[role="alert"]')!;
+    expect(notice.textContent).toContain(t('error.mic-denied'));
+    const action = Array.from(notice.querySelectorAll('button')).find(button => button.textContent === t('importAudio'))!;
+    expect(action.type).toBe('button');
+    const picker = root.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const openPicker = vi.spyOn(picker, 'click').mockImplementation(() => {
+      picker.dispatchEvent(new Event('cancel', { bubbles: true }));
+    });
+    await act(() => action.click());
+    expect(openPicker).toHaveBeenCalledOnce();
+    expect(importer.start).not.toHaveBeenCalled();
+    expect(startNewMeeting).toHaveBeenCalledTimes(1);
+    expect(title.value).toBe('Team notes');
+
+    await act(async () => { submit(); });
+    expect(startNewMeeting).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Team notes' }));
+    expect(form.querySelector('[role="alert"]')).toBeNull();
+    expect(location.hash).toBe('#/m/new-meeting');
+  });
+  it('keeps the existing notice for other recording errors', async () => {
+    vi.mocked(startNewMeeting).mockRejectedValueOnce(new AppError('mic-unavailable'));
+    await mount();
+    const form = root.querySelector('form')!;
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    const notice = form.querySelector('[role="alert"]')!;
+    expect(notice.textContent).toBe(translator('en')('error.mic-unavailable'));
+    expect(Array.from(notice.querySelectorAll('button'), button => button.getAttribute('aria-label'))).toEqual(['Dismiss']);
   });
   it('passes the selected assist options to recording and import', async () => {
     await mount();
