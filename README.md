@@ -22,6 +22,15 @@ Meetings and audio are stored locally in the browser. Transcription, live notes,
 
 Microphone capture requires a secure context (HTTPS or localhost) and browser permission. Tab audio availability depends on the browser and sharing selection. Imported audio is limited to 512 MB; decoding long files also requires sufficient device memory.
 
+## Make your first recording
+
+1. In **New meeting**, enter a **Title** so you can find the test later. Set **Audio source** to **Microphone**.
+2. Select **Start recording**, allow microphone access if prompted, and speak for a few seconds.
+3. Select **Stop recording**. The meeting and its audio are saved in this browser.
+4. Select **Meetings** in the top navigation, then open your test meeting by title under **Your meetings**. Use the play button (**Play audio**) beside the saved segment to listen.
+
+You can record and listen before setting up speech recognition. Set it up in **Settings** when you want to transcribe the saved audio.
+
 ## Development
 
 The app uses Preact, TypeScript, Vite, and Vitest.
