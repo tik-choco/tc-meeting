@@ -12,7 +12,7 @@ export const en = {
   yourMeetings: 'Your meetings', emptyMeetings: 'Your conversations start here.', emptyMeetingsHint: 'Start a recording or import a file to create your first transcript.',
   open: 'Open meeting', delete: 'Delete', deleteConfirm: 'Delete this meeting, its transcript and audio? This cannot be undone.',
   progress: '{done} / {total} segments', recording: 'Recording', paused: 'Paused', stopped: 'Stopped', interrupted: 'Interrupted',
-  loading: 'Loading…', pause: 'Pause', resume: 'Resume', stop: 'Stop recording', continue: 'Continue recording', level: 'Microphone level', tabEnded: 'Tab audio sharing ended. Microphone recording continues.',
+  loading: 'Loading…', pause: 'Pause', resume: 'Resume', recordingResumed: 'Recording resumed', stop: 'Stop recording', continue: 'Continue recording', level: 'Microphone level', tabEnded: 'Tab audio sharing ended. Microphone recording continues.',
   recordingUnsupported: 'Recording is unavailable in this browser. You can still import an audio file.', liveMeeting: 'Open live meeting',
   queue: 'Transcription queue', pendingCount: '{count} pending', activeCount: '{count} active', failedCount: '{count} failed', queuePaused: 'Queue paused', retryFailed: 'Retry failed', retry: 'Retry',
   transcript: 'Transcript', search: 'Search transcript', noSegments: 'Segments will appear here as audio is saved.', noMatches: 'No matching segments.', latest: 'Jump to latest',
