@@ -25,6 +25,16 @@ async function mount() {
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 }
 describe('Home view', () => {
+  it('shows the storage notice on first render and remembers dismissal on remount', async () => {
+    const message = 'Meetings and audio are stored only in this browser. Clearing site data deletes them. To back up a transcript, open the meeting and choose Export.';
+    await mount();
+    expect(root.textContent).toContain(message);
+    await act(() => root.querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')!.click());
+    expect(root.textContent).not.toContain(message);
+    await act(() => render(null, root));
+    await mount();
+    expect(root.textContent).not.toContain(message);
+  });
   it('renders creation, import, empty meetings and setup link with mocked integrations', async () => {
     await mount();
     expect(root.textContent).toContain('New meeting'); expect(root.textContent).toContain('Import audio file');

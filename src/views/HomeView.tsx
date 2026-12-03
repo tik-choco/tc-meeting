@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { ArrowUpRight, AudioLines, FileAudio, Mic, Trash2 } from 'lucide-preact';
+import { ArrowUpRight, AudioLines, FileAudio, Info, Mic, Trash2, X } from 'lucide-preact';
 import { useLocale } from '../hooks/useLocale';
 import { useMeetings } from '../hooks/useMeetings';
 import { useRecordingState } from '../hooks/useRecordingState';
@@ -14,10 +14,16 @@ import { SttBanner } from '../components/SttBanner';
 import { ErrorNotice } from '../components/ErrorNotice';
 import type { useImporter } from '../hooks/useImporter';
 
+const STORAGE_NOTICE_KEY = 'tc-meeting:storage-notice-dismissed';
+
 export function HomeView({ importer }: { importer: ReturnType<typeof useImporter> }) {
   const { t, locale } = useLocale();
   const { items, loading, error: dbError } = useMeetings();
   const recording = useRecordingState();
+  const [showStorageNotice, setShowStorageNotice] = useState(() => {
+    try { return localStorage.getItem(STORAGE_NOTICE_KEY) !== 'true'; }
+    catch { return true; }
+  });
   const [prefs, setPrefs] = useState(loadPrefs);
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,6 +32,11 @@ export function HomeView({ importer }: { importer: ReturnType<typeof useImporter
   let supported = false;
   try { supported = isRecordingSupported(); } catch { /* The integration may still be initializing. */ }
   const active = recording.phase !== 'idle';
+  function dismissStorageNotice() {
+    setShowStorageNotice(false);
+    try { localStorage.setItem(STORAGE_NOTICE_KEY, 'true'); }
+    catch { /* Storage may be disabled. */ }
+  }
   function persistDefaults() {
     savePrefs({ defaultLanguage: prefs.defaultLanguage, defaultSource: prefs.defaultSource, micDeviceId: prefs.micDeviceId, keepAudio: prefs.keepAudio, translateTo: prefs.translateTo, liveNotes: prefs.liveNotes, proofread: prefs.proofread, chunkProfile: prefs.chunkProfile });
   }
@@ -44,6 +55,11 @@ export function HomeView({ importer }: { importer: ReturnType<typeof useImporter
     try { await deleteMeeting(id); } catch (cause) { setError(cause); }
   }
   return <div class="page home-page">
+    {showStorageNotice && <div class="notice">
+      <Info size={19} aria-hidden="true" />
+      <span>{t('storageOnboarding')}</span>
+      <button type="button" class="icon-button" aria-label={t('dismiss')} onClick={dismissStorageNotice}><X size={16} aria-hidden="true" /></button>
+    </div>}
     <SttBanner />
     <div class="home-grid">
       <section class="card new-meeting"><div class="section-heading"><h2>{t('newMeeting')}</h2><Mic size={21} /></div>

@@ -5,6 +5,7 @@ export const en = {
   'error.tts-failed': 'Could not read the text aloud. Check your voice settings and try again.',
   'error.tts-unsupported': 'The configured voice is unavailable in this browser. Choose another voice in settings.',
   home: 'Meetings', settings: 'Settings', theme: 'Toggle theme', light: 'Light', dark: 'Dark',
+  storageOnboarding: 'Meetings and audio are stored only in this browser. Clearing site data deletes them. To back up a transcript, open the meeting and choose Export.',
   newMeeting: 'New meeting', meeting: 'Meeting', title: 'Title', language: 'Recognition language', auto: 'Detect automatically',
   source: 'Audio source', mic: 'Microphone', 'mic+tab': 'Microphone + tab audio', microphone: 'Microphone device', defaultMic: 'System default', unnamedMic: 'Microphone {number}', refreshDevices: 'Refresh microphones', keepAudio: 'Keep audio after transcription',
   start: 'Start recording', importAudio: 'Import audio file', importingHint: 'Audio and video files · split into manageable segments', importing: 'Importing', cancel: 'Cancel',
