@@ -11,6 +11,9 @@ import { useAssistState } from '../hooks/useAssistState';
 import { summarizeMeeting } from '../lib/ai/summary';
 import type { Meeting, Segment } from '../types';
 import { AppError } from '../types';
+import { LocaleProvider } from '../hooks/useLocale';
+import { messages, translator } from '../i18n';
+import type { Locale } from '../types';
 import { useSpeechState } from '../hooks/useSpeech';
 import { speak, stopSpeech } from '../lib/speech';
 
@@ -42,6 +45,27 @@ beforeEach(async () => {
   vi.mocked(useMeeting).mockReturnValue({ meeting, segments: [segment], loading: false, error: null, live: false, recording: { phase: 'idle', meetingId: null, elapsedMs: 0, level: 0 } });
   vi.mocked(summarizeMeeting).mockResolvedValue('Minutes');
   root = document.createElement('div'); document.body.append(root);
+});
+
+it.each(Object.keys(messages) as Locale[])('points to playable audio after the first recording stops in %s', async locale => {
+  localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale }));
+  try {
+    const t = translator(locale);
+    const playable = { ...segment, id: 'm:000001', seq: 1, hasAudio: true };
+    const data = { ...useMeeting('m'), segments: [segment, playable] };
+    const view = h(LocaleProvider, { children: h(MeetingView, { id: 'm', showPlaybackHint: true }) });
+    const hint = t('firstPlaybackHint', { play: t('play') });
+    vi.mocked(useMeeting).mockReturnValue({ ...data, live: true });
+    await act(() => render(view, root));
+    expect(root.textContent).not.toContain(hint);
+    vi.mocked(useMeeting).mockReturnValue({ ...data, meeting: { ...meeting, status: 'stopped' } });
+    await act(() => render(h(LocaleProvider, { children: h(MeetingView, { id: 'm', showPlaybackHint: true }) }), root));
+    const row = root.querySelector('[data-segment-id="m:000001"]')!;
+    expect(row.textContent).toContain(hint);
+    expect(row.querySelector(`button[aria-label="${t('play')}"]`)?.textContent).toBe(t('play'));
+  } finally {
+    localStorage.removeItem('tc-meeting:prefs-v1');
+  }
 });
 
 it('reads only valid visible corrections in sequence order and keeps highlighting tied to the playback snapshot', async () => {

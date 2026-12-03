@@ -23,7 +23,7 @@ import { useSpeechState } from '../hooks/useSpeech';
 import { useSttStatus } from '../hooks/useSttStatus';
 import { speak, stopSpeech } from '../lib/speech';
 import { SpeechNotice } from '../components/SpeechNotice';
-export function MeetingView({ id }: { id: string }) {
+export function MeetingView({ id, showPlaybackHint }: { id: string; showPlaybackHint?: boolean }) {
   const { t, locale } = useLocale();
   const { meeting, segments, loading, error: dbError, recording, live } = useMeeting(id);
   const queue = useQueueState();
@@ -77,6 +77,9 @@ export function MeetingView({ id }: { id: string }) {
   }
   if (loading) return <div class="page"><p role="status">{t('loading')}</p></div>;
   if (!meeting) return <div class="page"><a href="#/">{t('back')}</a><ErrorNotice error={dbError} /><div class="empty-state">{t('notFound')}</div></div>;
+  const playbackHintSegment = showPlaybackHint && !live && meeting.status === 'stopped'
+    ? segments.find(segment => segment.hasAudio)
+    : undefined;
   const canContinue = !live && (meeting.status === 'stopped' || meeting.status === 'interrupted');
   return <div class="page meeting-page">
     <a href="#/" class="back-link"><ArrowLeft size={15} />{t('back')}</a>
@@ -102,7 +105,7 @@ export function MeetingView({ id }: { id: string }) {
             {!stt.configured && <p>{t('recordBeforeSetup')} <a href="#/settings">{t('configure')}</a></p>}</div>)}
         {visibleSegments.map(segment => {
           const speaking = speech.activeId === `seg:${segment.id}` || speakingSegment === segment.id;
-          return <SegmentRow key={segment.id} segment={segment} query={normalizedQuery} t={t} onError={reportError} targetLanguage={targetLanguage} translationOnly={translationOnly} proofreadEnabled={meeting.assist?.proofread === true} language={meeting.language} speaking={speaking} speechLoading={speaking && speech.loading} speechHeadphones={speechHeadphones} />;
+          return <SegmentRow key={segment.id} playbackHint={segment === playbackHintSegment} segment={segment} query={normalizedQuery} t={t} onError={reportError} targetLanguage={targetLanguage} translationOnly={translationOnly} proofreadEnabled={meeting.assist?.proofread === true} language={meeting.language} speaking={speaking} speechLoading={speaking && speech.loading} speechHeadphones={speechHeadphones} />;
         })}
       </div>{live && !following && <button class="latest-button" onClick={() => { setQuery(''); setFollowing(true); if (viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight; }}><ArrowDown size={16} />{t('latest')}</button>}
     </section><div class="meeting-aside"><LiveNotesPanel meeting={meeting} onToggle={enabled => changeAssist({ liveNotes: enabled })} /><SummaryPanel meeting={meeting} segments={segments} /><section class="card audio-panel"><h3>{t('storage')}</h3><p class="muted small">{t('storageHint')}</p><button class="danger-text" disabled={busy || live || meeting.status === 'importing' || !segments.some(segment => segment.hasAudio)} onClick={() => { if (window.confirm(t('deleteAudioConfirm'))) void act(() => deleteMeetingAudio(id)); }}><Trash2 size={15} />{t('deleteAudio')}</button></section></div></div>

@@ -5,6 +5,8 @@ import { HomeView } from './HomeView';
 import { LocaleProvider } from '../hooks/useLocale';
 import { listMeetings, subscribeDb } from '../lib/db';
 import { startNewMeeting } from '../lib/session';
+import { messages, translator } from '../i18n';
+import type { Locale, Meeting } from '../types';
 vi.mock('../lib/session', () => ({
   getRecordingState: () => ({ phase: 'idle', meetingId: null, elapsedMs: 0, level: 0 }),
   subscribeRecording: () => () => {}, startNewMeeting: vi.fn().mockResolvedValue('new-meeting'),
@@ -20,8 +22,8 @@ beforeEach(() => {
   root = document.createElement('div'); document.body.append(root); vi.clearAllMocks();
 });
 afterEach(() => { act(() => render(null, root)); root.remove(); history.replaceState(null, '', '#/'); });
-async function mount() {
-  await act(() => { render(h(LocaleProvider, { children: h(HomeView, { importer }) }), root); });
+async function mount(onFirstRecording = vi.fn()) {
+  await act(() => { render(h(LocaleProvider, { children: h(HomeView, { importer, onFirstRecording }) }), root); });
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 }
 describe('Home view', () => {
@@ -44,6 +46,26 @@ describe('Home view', () => {
     await act(async () => { root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ language: '', source: 'mic', keepAudio: true, chunkProfile: 'standard', title: expect.stringContaining('Meeting'), assist: { translateTo: '', liveNotes: true, proofread: false } }));
     expect(location.hash).toBe('#/m/new-meeting');
+  });
+  it.each(Object.keys(messages) as Locale[])('shows the first-recording cue beside the start button in %s', async locale => {
+    localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale }));
+    const onFirstRecording = vi.fn();
+    await mount(onFirstRecording);
+    const start = root.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(start.previousElementSibling?.textContent).toBe(translator(locale)('firstRecordingHint'));
+    await act(async () => { root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onFirstRecording).toHaveBeenCalledWith('new-meeting');
+  });
+  it('skips first-recording guidance when a prior meeting exists', async () => {
+    vi.mocked(listMeetings).mockResolvedValueOnce([{
+      id: 'prior', title: 'Prior meeting', createdAt: '2026-11-16T00:00:00Z',
+      durationMs: 1000, status: 'stopped',
+    } as Meeting]);
+    const onFirstRecording = vi.fn();
+    await mount(onFirstRecording);
+    expect(root.textContent).not.toContain(translator('en')('firstRecordingHint'));
+    await act(async () => { root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onFirstRecording).not.toHaveBeenCalled();
   });
   it('offers record and import actions in the empty meeting list', async () => {
     await mount();
