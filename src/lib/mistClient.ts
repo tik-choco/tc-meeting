@@ -7,6 +7,7 @@
 //
 // Same client shape as the other tik-choco apps.
 
+import { getPersistentNodeId } from "@tik-choco/mistai";
 import {
   MistNode,
   EVENT_RAW,
@@ -38,12 +39,7 @@ const SHARED_STORAGE_NAME = "tc-shared";
 export const NODE_ID_STORAGE_KEY = "tc-meeting:node-id";
 
 export function localNodeId(): string {
-  let id = localStorage.getItem(NODE_ID_STORAGE_KEY);
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem(NODE_ID_STORAGE_KEY, id);
-  }
-  return id;
+  return getPersistentNodeId(NODE_ID_STORAGE_KEY);
 }
 
 // roomId is the on-the-wire swarm topic — the raw room id, unmodified — the

@@ -1,4 +1,4 @@
-import { isTtsSpeed, MAX_TTS_TEXT_CHARS } from '@tik-choco/mistai';
+import { buildTtsUpstreamBody, isTtsSpeed, MAX_TTS_TEXT_CHARS } from '@tik-choco/mistai';
 import { isNetworkProviderBaseUrl, networkVoiceModelParam, resolveVoice, roomIdFromBaseUrl, subscribeLlmConfig } from '@tik-choco/mistai/llm-config';
 import { AppError } from '../../types';
 import { rooms } from './network';
@@ -70,7 +70,7 @@ export async function synthesizeSpeech(text: string, lang: string, signal?: Abor
       const apiKey = target.apiKey.trim();
       const response = await fetch(`${target.baseUrl.trim().replace(/\/+$/, '')}/audio/speech`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-        body: JSON.stringify({ model: target.model, input, response_format: 'mp3', ...(target.voice ? { voice: target.voice } : {}), ...speed }),
+        body: JSON.stringify(buildTtsUpstreamBody(target.model, input, target.voice, speed)),
         signal,
       });
       // Do not copy remote bodies or fetch messages: they can contain credentials/URLs.
