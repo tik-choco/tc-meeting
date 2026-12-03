@@ -3,13 +3,14 @@ import { messages, errorKey, translator } from './index';
 import type { AppErrorCode } from '../types';
 describe('translations', () => {
   it('has exactly the same nonempty keys and interpolation parameters in every locale', () => {
-    const keys = Object.keys(messages.en).sort();
-    for (const dictionary of Object.values(messages)) {
-      expect(Object.keys(dictionary).sort()).toEqual(keys);
+    const keys = (Object.keys(messages.en) as (keyof typeof messages.en)[]).sort();
+    for (const [locale, dictionary] of Object.entries(messages)) {
+      expect(Object.keys(dictionary).sort(), `${locale} translation keys`).toEqual(keys);
       for (const key of keys) {
-        const message = dictionary[key as keyof typeof dictionary];
-        expect(message.trim().length).toBeGreaterThan(0);
-        expect((message.match(/\{\w+\}/g) ?? []).sort()).toEqual((messages.en[key as keyof typeof messages.en].match(/\{\w+\}/g) ?? []).sort());
+        const message = dictionary[key];
+        expect(message.trim().length, `${locale} message for ${key}`).toBeGreaterThan(0);
+        expect((message.match(/\{\w+\}/g) ?? []).sort(), `${locale} placeholders for ${key}`)
+          .toEqual((messages.en[key].match(/\{\w+\}/g) ?? []).sort());
       }
     }
   });
