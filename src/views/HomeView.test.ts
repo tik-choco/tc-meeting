@@ -35,6 +35,20 @@ describe('Home view', () => {
     expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ language: '', source: 'mic', keepAudio: true, chunkProfile: 'standard', title: expect.stringContaining('Meeting'), assist: { translateTo: '', liveNotes: true, proofread: false } }));
     expect(location.hash).toBe('#/m/new-meeting');
   });
+  it('offers record and import actions in the empty meeting list', async () => {
+    await mount();
+    const empty = root.querySelector('.meeting-list .empty-state')!;
+    expect(empty.querySelector('h3')?.textContent).toBe('Your conversations start here.');
+    const buttons = Array.from(empty.querySelectorAll('button'));
+    expect(buttons.map(button => button.textContent)).toEqual(['Start recording', 'Import audio file']);
+    const input = root.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const click = vi.spyOn(input, 'click').mockImplementation(() => {});
+    await act(() => buttons[1].click());
+    expect(click).toHaveBeenCalled();
+    await act(async () => buttons[0].click());
+    expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ source: 'mic' }));
+    expect(location.hash).toBe('#/m/new-meeting');
+  });
   it('passes the selected assist options to recording and import', async () => {
     await mount();
     const select = Array.from(root.querySelectorAll('label')).find(label => label.textContent?.includes('Translation language'))!.querySelector('select')!;

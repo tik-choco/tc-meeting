@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { ArrowDown, ArrowLeft, LoaderCircle, Pause, Play, Search, Square, Trash2, Volume2 } from 'lucide-preact';
+import { ArrowDown, ArrowLeft, AudioLines, FileAudio, LoaderCircle, Pause, Play, Search, Square, Trash2, Volume2 } from 'lucide-preact';
 import { useLocale } from '../hooks/useLocale';
 import { useMeeting } from '../hooks/useMeeting';
 import { useQueueState } from '../hooks/useQueueState';
@@ -20,6 +20,7 @@ import { LiveNotesPanel } from '../components/LiveNotesPanel';
 import { SummaryPanel } from '../components/SummaryPanel';
 import { ExportMenu } from '../components/ExportMenu';
 import { useSpeechState } from '../hooks/useSpeech';
+import { useSttStatus } from '../hooks/useSttStatus';
 import { speak, stopSpeech } from '../lib/speech';
 import { SpeechNotice } from '../components/SpeechNotice';
 export function MeetingView({ id }: { id: string }) {
@@ -28,6 +29,7 @@ export function MeetingView({ id }: { id: string }) {
   const queue = useQueueState();
   const assist = useAssistState();
   const speech = useSpeechState();
+  const stt = useSttStatus();
   const readingSegments = useRef<string[]>([]);
   const [title, setTitle] = useState('');
   const [error, setError] = useState<unknown>(null);
@@ -93,7 +95,11 @@ export function MeetingView({ id }: { id: string }) {
       }}>{readingAll && speech.loading ? <LoaderCircle size={16} class="speech-spinner" /> : readingAll ? <Square size={16} /> : <Volume2 size={16} />}{t(readingAll ? 'stopReading' : 'readAllCorrections')}</button>{speechHeadphones && <span class="small muted">{t('ttsHeadphones')}</span>}</div>}
       <SpeechNotice speech={speech} />
       <div class="transcript-scroll" ref={viewport} tabIndex={0} aria-label={t('transcript')} onScroll={() => { const node = viewport.current; if (node) setFollowing(node.scrollHeight - node.scrollTop - node.clientHeight < 80); }}>
-        {!visibleSegments.length && <p class="empty-transcript">{t(normalizedQuery ? 'noMatches' : 'noSegments')}</p>}
+        {!visibleSegments.length && (normalizedQuery || live || meeting.status === 'importing'
+          ? <p class="empty-transcript">{t(normalizedQuery ? 'noMatches' : 'noSegments')}</p>
+          : <div class="empty-state"><AudioLines size={30} /><h3>{t('emptyTranscript')}</h3><p>{t('emptyTranscriptHint')}</p>
+            <div class="button-row">{canContinue && <button class="primary" disabled={busy || !supported || recording.phase !== 'idle'} onClick={() => void act(() => continueMeeting(id, { ...capture, micDeviceId: capture.micDeviceId || undefined }))}><Play size={16} />{t('continue')}</button>}<a class="button" href="#/"><FileAudio size={16} />{t('importAudio')}</a></div>
+            {!stt.configured && <p>{t('recordBeforeSetup')} <a href="#/settings">{t('configure')}</a></p>}</div>)}
         {visibleSegments.map(segment => {
           const speaking = speech.activeId === `seg:${segment.id}` || speakingSegment === segment.id;
           return <SegmentRow key={segment.id} segment={segment} query={normalizedQuery} t={t} onError={reportError} targetLanguage={targetLanguage} translationOnly={translationOnly} proofreadEnabled={meeting.assist?.proofread === true} language={meeting.language} speaking={speaking} speechLoading={speaking && speech.loading} speechHeadphones={speechHeadphones} />;
