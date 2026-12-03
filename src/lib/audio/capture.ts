@@ -16,6 +16,8 @@ function captureError(cause: unknown): AppError {
 }
 
 export async function startCapture(opts: { source: CaptureSource; micDeviceId?: string }): Promise<CaptureHandle> {
+  // Browsers hide getUserMedia outside HTTPS/localhost; say so instead of "unsupported".
+  if (globalThis.isSecureContext === false) throw new AppError("insecure-context");
   const Context = audioContextConstructor();
   if (!Context || !navigator.mediaDevices?.getUserMedia) throw new AppError("recorder-unsupported");
   const streams: MediaStream[] = [];

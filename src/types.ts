@@ -190,6 +190,7 @@ export type AppErrorCode =
   | "tts-unsupported"
   | "mic-denied"
   | "mic-unavailable"
+  | "insecure-context"
   | "tab-audio-missing"
   | "recorder-unsupported"
   | "already-recording"
