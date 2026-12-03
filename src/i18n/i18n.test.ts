@@ -35,7 +35,7 @@ describe('translations', () => {
     const codes: Record<AppErrorCode, true> = {
       'stt-not-configured': true, 'stt-unresolved': true, 'stt-failed': true,
       'tts-failed': true, 'tts-unsupported': true,
-      'llm-not-configured': true, 'llm-failed': true, 'mic-denied': true, 'mic-unavailable': true,
+      'llm-not-configured': true, 'llm-failed': true, 'mic-denied': true, 'mic-unavailable': true, 'insecure-context': true,
       'tab-audio-missing': true, 'recorder-unsupported': true, 'already-recording': true,
       'decode-failed': true, 'file-too-large': true, 'storage-full': true, 'not-found': true, aborted: true, unknown: true,
     };

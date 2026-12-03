@@ -53,6 +53,13 @@ describe("capture", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it("reports an insecure context instead of an unsupported browser and asks for nothing", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    vi.stubGlobal("navigator", {});
+    await expect(startCapture({ source: "mic" })).rejects.toMatchObject({ code: "insecure-context" });
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
   it("requests processed mic input, resumes the context, and closes all resources once", async () => {
     const handle = await startCapture({ source: "mic", micDeviceId: "device" });
     const context = Context.instances[0];
