@@ -3,7 +3,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeView } from './HomeView';
 import { LocaleProvider } from '../hooks/useLocale';
-import { listMeetings, subscribeDb } from '../lib/db';
+import { deleteMeeting, listMeetings, subscribeDb } from '../lib/db';
 import { startNewMeeting } from '../lib/session';
 import { messages, translator } from '../i18n';
 import { AppError, type Locale, type Meeting } from '../types';
@@ -27,6 +27,40 @@ async function mount(onFirstRecording = vi.fn()) {
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 }
 describe('Home view', () => {
+  it('reopens the most recently updated saved meeting and refreshes the shortcut on deletion', async () => {
+    const saved = [
+      { id: 'older', title: 'Older meeting', createdAt: '2026-11-02', updatedAt: '2026-11-02', status: 'stopped', durationMs: 1000 },
+      { id: 'latest', title: 'Recently edited meeting', createdAt: '2026-11-01', updatedAt: '2026-11-03', status: 'interrupted', durationMs: 1000 },
+      { id: 'import', title: 'Import in progress', createdAt: '2026-11-04', updatedAt: '2026-11-04', status: 'importing', durationMs: 0 },
+    ] as Meeting[];
+    let notify: Parameters<typeof subscribeDb>[0] = () => {};
+    vi.mocked(subscribeDb).mockImplementationOnce(listener => { notify = listener; return () => {}; });
+    vi.mocked(listMeetings).mockImplementationOnce(async () => [...saved]);
+    vi.mocked(deleteMeeting).mockImplementation(async id => {
+      saved.splice(saved.findIndex(meeting => meeting.id === id), 1);
+      vi.mocked(listMeetings).mockImplementationOnce(async () => [...saved]);
+      notify({ kind: 'meeting-deleted', meetingId: id });
+    });
+    vi.stubGlobal('confirm', () => true);
+    const shortcut = () => Array.from(root.querySelectorAll<HTMLAnchorElement>('a'))
+      .find(link => link.textContent?.includes('Reopen latest meeting'));
+    try {
+      await mount();
+      expect(shortcut()?.textContent).toContain('Recently edited meeting');
+      await act(() => shortcut()!.click());
+      expect(location.hash).toBe('#/m/latest');
+
+      await act(() => root.querySelector<HTMLButtonElement>('button[aria-label="Delete: Recently edited meeting"]')!.click());
+      await vi.waitFor(() => expect(shortcut()?.getAttribute('href')).toBe('#/m/older'));
+
+      await act(() => root.querySelector<HTMLButtonElement>('button[aria-label="Delete: Older meeting"]')!.click());
+      await vi.waitFor(() => expect(shortcut()).toBeUndefined());
+    } finally {
+      vi.unstubAllGlobals();
+      vi.mocked(deleteMeeting).mockReset();
+    }
+  });
+
   it('shows the storage notice on first render and remembers dismissal on remount', async () => {
     const message = 'Meetings and audio are stored only in this browser. Clearing site data deletes them. To back up a transcript, open the meeting and choose Export.';
     await mount();
