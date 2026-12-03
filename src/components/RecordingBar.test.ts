@@ -26,3 +26,48 @@ it.each<RecordingPhase>(['recording', 'paused', 'stopping'])('shows any recordin
   expect(root.querySelector('[role="alert"]')?.textContent).toContain(translator('en')('error.storage-full'));
   expect(root.querySelector('aside.recording-bar')).not.toBeNull();
 });
+
+/** Finds an element by ARIA role (explicit, or implicit for buttons) and accessible name. */
+function byRole(role: string, name: string): HTMLElement | undefined {
+  const selector = role === 'button' ? 'button, [role="button"]' : `[role="${role}"]`;
+  return [...root.querySelectorAll<HTMLElement>(selector)].find(el => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim() === name);
+}
+const base = { meetingId: 'm', elapsedMs: 0, level: 0 };
+
+it.each<Locale>(['en', 'ja', 'zh-CN', 'zh-TW'])('exposes a localized level meter and stop button in %s', async locale => {
+  localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale }));
+  const t = translator(locale);
+  await act(() => render(h(LocaleProvider, { children: h(RecordingBar, { state: { ...base, phase: 'recording', level: 1.7 }, onError: vi.fn() }) }), root));
+  const meter = byRole('meter', t('level'));
+  expect(meter).toBeDefined();
+  expect(meter?.getAttribute('aria-valuemin')).toBe('0');
+  expect(meter?.getAttribute('aria-valuemax')).toBe('100');
+  expect(meter?.getAttribute('aria-valuenow')).toBe('100');
+  expect(byRole('button', t('stop'))).toBeDefined();
+});
+
+it.each<Locale>(['en', 'ja', 'zh-CN', 'zh-TW'])('announces recording state changes politely in %s, but not timer ticks', async locale => {
+  localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale }));
+  const t = translator(locale);
+  const show = (phase: RecordingPhase, elapsedMs = 0) => act(() => render(h(LocaleProvider, { children: h(RecordingBar, { state: { ...base, phase, elapsedMs }, onError: vi.fn() }) }), root));
+  const status = () => root.querySelector<HTMLElement>('[role="status"]');
+  await show('idle');
+  expect(status()?.getAttribute('aria-live')).toBe('polite');
+  expect(status()?.textContent).toBe('');
+  await show('starting');
+  expect(status()?.textContent).toBe('');
+  await show('recording');
+  expect(status()?.textContent).toBe(t('recording'));
+  await show('recording', 65000);
+  expect(status()?.textContent).toBe(t('recording'));
+  expect(status()?.contains(root.querySelector('.clock'))).toBe(false);
+  await show('paused', 65000);
+  expect(status()?.textContent).toBe(t('paused'));
+  await show('recording', 66000);
+  expect(status()?.textContent).toBe(t('recordingResumed'));
+  await show('stopping', 67000);
+  expect(status()?.textContent).toBe(t('recordingResumed'));
+  await show('idle', 67000);
+  expect(status()?.textContent).toBe(t('stopped'));
+  expect(root.querySelector('aside.recording-bar')).toBeNull();
+});
