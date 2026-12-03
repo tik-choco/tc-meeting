@@ -41,7 +41,7 @@ export const en = {
   'error.stt-failed': 'Transcription failed. Check the connection and retry.',
   'error.llm-not-configured': 'Choose a text model in AI settings to generate minutes.',
   'error.llm-failed': 'Minutes could not be generated. Check the connection and retry.',
-  'error.mic-denied': 'Microphone permission was denied. Allow access in your browser and try again.',
+  'error.mic-denied': 'Microphone permission was denied. To record later, allow microphone access in your browser’s site settings for this page, then try again.',
   'error.mic-unavailable': 'The microphone is unavailable. Choose another device.',
   'error.insecure-context': 'Recording needs a secure connection. Open this app over HTTPS or on localhost and try again.',
   'error.tab-audio-missing': 'No tab audio was shared. Select a tab and enable audio sharing.',

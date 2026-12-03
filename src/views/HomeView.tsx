@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { ArrowUpRight, AudioLines, FileAudio, Info, Mic, Trash2, X } from 'lucide-preact';
+import { errorKey } from '../i18n';
 import { useLocale } from '../hooks/useLocale';
 import { useMeetings } from '../hooks/useMeetings';
 import { useRecordingState } from '../hooks/useRecordingState';
@@ -32,6 +33,8 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
   let supported = false;
   try { supported = isRecordingSupported(); } catch { /* The integration may still be initializing. */ }
   const active = recording.phase !== 'idle';
+  const importDisabled = !!importer.progress || busy || active;
+  const openImporter = () => fileRef.current?.click();
   const firstRecording = !loading && !dbError && items.length === 0;
   function dismissStorageNotice() {
     setShowStorageNotice(false);
@@ -69,7 +72,9 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
           <label class="field"><span>{t('title')}</span><input value={title} placeholder={defaultTitle()} maxLength={300} onInput={event => setTitle(event.currentTarget.value)} /></label>
           <RecordingFields prefs={prefs} onChange={setPrefs} />
           {!supported && <p class="muted">{t('recordingUnsupported')}</p>}
-          <ErrorNotice error={error} onDismiss={() => setError(null)} />
+          <ErrorNotice error={error} onDismiss={() => setError(null)} action={errorKey(error) === 'error.mic-denied' && (
+            <button type="button" disabled={importDisabled} onClick={openImporter}><FileAudio size={18} />{t('importAudio')}</button>
+          )} />
           {firstRecording && supported && <p class="muted small">{t('firstRecordingHint')}</p>}
           <button class="primary start-button" type="submit" disabled={busy || active || !!importer.progress || !supported}><Mic size={20} />{busy ? t('loading') : t('start')}</button>
         </form>
@@ -79,11 +84,11 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
           const file = event.currentTarget.files?.[0]; event.currentTarget.value = '';
           if (file) { persistDefaults(); void importer.start(file, { title: title.trim() || file.name.replace(/\.[^.]+$/, '') || defaultTitle(), language: prefs.defaultLanguage, keepAudio: prefs.keepAudio, assist: { translateTo: prefs.translateTo, liveNotes: prefs.liveNotes, proofread: prefs.proofread } }); }
         }} />
-        <button disabled={!!importer.progress || busy || active} onClick={() => fileRef.current?.click()}><FileAudio size={18} />{t('importAudio')}</button>
+        <button disabled={importDisabled} onClick={openImporter}><FileAudio size={18} />{t('importAudio')}</button>
       </section>
     </div>
     <section class="meeting-list"><div class="section-heading"><h2>{t('yourMeetings')}</h2><span class="count">{items.length}</span></div><ErrorNotice error={dbError} />
-      {loading ? <p class="muted" role="status">{t('loading')}</p> : !items.length ? <div class="empty-state"><AudioLines size={30} /><h3>{t('emptyMeetings')}</h3><p>{t('emptyMeetingsHint')}</p><div class="button-row"><button type="button" class="primary" disabled={busy || active || !!importer.progress || !supported} onClick={() => void start()}><Mic size={18} />{t('start')}</button><button type="button" disabled={!!importer.progress || busy || active} onClick={() => fileRef.current?.click()}><FileAudio size={18} />{t('importAudio')}</button></div></div> : items.map(({ meeting, done, total }) => <article class="meeting-card" key={meeting.id}>
+      {loading ? <p class="muted" role="status">{t('loading')}</p> : !items.length ? <div class="empty-state"><AudioLines size={30} /><h3>{t('emptyMeetings')}</h3><p>{t('emptyMeetingsHint')}</p><div class="button-row"><button type="button" class="primary" disabled={busy || active || !!importer.progress || !supported} onClick={() => void start()}><Mic size={18} />{t('start')}</button><button type="button" disabled={importDisabled} onClick={openImporter}><FileAudio size={18} />{t('importAudio')}</button></div></div> : items.map(({ meeting, done, total }) => <article class="meeting-card" key={meeting.id}>
         <a class="meeting-link" href={routeHash({ page: 'meeting', id: meeting.id })}><div class="meeting-icon"><AudioLines size={20} /></div><div class="meeting-info"><h3>{meeting.title}</h3><div class="meeting-meta"><time dateTime={meeting.createdAt}>{new Date(meeting.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</time><span>{formatClock(meeting.durationMs)}</span><span>{t('progress', { done, total })}</span></div></div><span class={`badge status-${meeting.status}`}>{t(meeting.status)}</span><ArrowUpRight size={18} aria-label={t('open')} /></a>
         <button class="icon-button danger-text" aria-label={`${t('delete')}: ${meeting.title}`} disabled={recording.meetingId === meeting.id || meeting.status === 'recording' || meeting.status === 'paused' || meeting.status === 'importing'} onClick={() => void remove(meeting.id)}><Trash2 size={17} /></button>
       </article>)}

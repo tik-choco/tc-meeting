@@ -44,6 +44,7 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--primary); 
 .notice > svg, .notice > span > svg { flex: none; color: var(--primary); }
 .notice > span:not(:first-child) { flex: 1; }
 .notice .icon-button { width: 24px; height: 24px; padding: 2px; margin-left: auto; background: transparent; border: none; }
+.notice-action { display: block; margin-top: var(--space-2); }
 .notice a { display: inline-block; margin-top: var(--space-1); font-weight: 600; }
 .notice.danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-text); }
 .notice.danger > svg { color: var(--danger-text); }

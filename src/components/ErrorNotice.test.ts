@@ -16,28 +16,28 @@ afterEach(() => { act(() => render(null, root)); root.remove(); });
 /** For each error kind a user can hit, a fragment of the reason and of the next step, per locale. */
 const expected: Record<Locale, Partial<Record<AppErrorCode, [reason: string, nextStep: string]>>> = {
   en: {
-    'mic-denied': ['Microphone permission was denied', 'Allow access in your browser'],
+    'mic-denied': ['Microphone permission was denied', 'browser’s site settings'],
     'insecure-context': ['secure connection', 'HTTPS or on localhost'],
     'file-too-large': ['too large', 'up to 512 MB'],
     'stt-failed': ['Transcription failed', 'Check the connection and retry'],
     'llm-failed': ['could not be generated', 'Check the connection and retry'],
   },
   ja: {
-    'mic-denied': ['マイクの使用が拒否されました', 'ブラウザーで許可して'],
+    'mic-denied': ['マイクの使用が拒否されました', 'ブラウザーのサイト設定'],
     'insecure-context': ['安全な接続', 'HTTPS または localhost'],
     'file-too-large': ['大きすぎます', '512 MB 以下'],
     'stt-failed': ['文字起こしに失敗', '接続を確認して再試行'],
     'llm-failed': ['生成できませんでした', '接続を確認して再試行'],
   },
   'zh-CN': {
-    'mic-denied': ['麦克风权限被拒绝', '允许访问后重试'],
+    'mic-denied': ['麦克风权限被拒绝', '浏览器的网站设置'],
     'insecure-context': ['安全连接', 'HTTPS 或 localhost'],
     'file-too-large': ['文件过大', '512 MB'],
     'stt-failed': ['转写失败', '检查连接并重试'],
     'llm-failed': ['无法生成纪要', '检查连接并重试'],
   },
   'zh-TW': {
-    'mic-denied': ['麥克風權限遭拒', '允許存取後重試'],
+    'mic-denied': ['麥克風權限遭拒', '瀏覽器的網站設定'],
     'insecure-context': ['安全連線', 'HTTPS 或 localhost'],
     'file-too-large': ['檔案過大', '512 MB'],
     'stt-failed': ['轉錄失敗', '檢查連線並重試'],
