@@ -2,7 +2,12 @@ import { AppError } from "../../types";
 import type { AudioChunk } from "../../types";
 import { initialVadState, rms, stepVad } from "./segmenter";
 import { encodeWavPcm16 } from "./wav";
-export const MAX_IMPORT_BYTES = 512 * 1024 * 1024;
+export const MAX_IMPORT_MB = 512;
+export const MAX_IMPORT_BYTES = MAX_IMPORT_MB * 1024 * 1024;
+/** Pure size check: reads only `size`, so it can reject a file before any of its content is read. */
+export function validateImportSize(file: { size: number }): void {
+  if (!Number.isFinite(file.size) || file.size > MAX_IMPORT_BYTES) throw new AppError("file-too-large");
+}
 // Decoding itself is browser-owned and cannot be cancelled or bounded before it completes.
 export const MAX_DECODED_BYTES = 1.5 * 1024 * 1024 * 1024;
 function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -24,7 +29,7 @@ export async function splitAudioFile(file: Blob, opts: {
 }): Promise<{ durationMs: number }> {
   const checkAbort = () => { if (opts.signal?.aborted) throw new AppError("aborted"); };
   checkAbort();
-  if (file.size > MAX_IMPORT_BYTES) throw new AppError("file-too-large");
+  validateImportSize(file);
   const sampleRate = opts.sampleRate ?? 16000;
   const limits = { minMs: opts.minMs ?? 20000, maxMs: opts.maxMs ?? 45000 };
   findCutPoints(new Float32Array(), sampleRate, limits); // Validate before decoding/allocating.

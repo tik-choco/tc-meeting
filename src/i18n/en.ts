@@ -44,7 +44,7 @@ export const en = {
   'error.recorder-unsupported': 'Recording is not supported in this browser.',
   'error.already-recording': 'Another recording is already in progress.',
   'error.decode-failed': 'This audio file could not be read. Try a different format.',
-  'error.file-too-large': 'This file is too large. Choose a file up to 512 MB.',
+  'error.file-too-large': 'This file is too large. Choose a file up to {importLimit}.',
   'error.storage-full': 'Browser storage is full. Export meetings and remove unused audio.',
   'error.not-found': 'The requested meeting or segment was not found.',
   'error.aborted': 'The operation was cancelled.',

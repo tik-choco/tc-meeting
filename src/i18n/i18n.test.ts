@@ -24,6 +24,13 @@ describe('translations', () => {
     for (const code of Object.keys(codes)) expect(errorKey({ code })).toBe(`error.${code}`);
     expect(errorKey(new Error('private connection details'))).toBe('error.unknown');
   });
+  it('states the import size limit in every locale', () => {
+    for (const locale of Object.keys(messages) as (keyof typeof messages)[]) {
+      const text = translator(locale)(errorKey({ code: 'file-too-large' }));
+      expect(text).toContain('512 MB');
+      expect(text).not.toMatch(/\{\w+\}/);
+    }
+  });
   it('interpolates counts without losing zero', () => {
     expect(translator('en')('progress', { done: 0, total: 20 })).toBe('0 / 20 segments');
   });

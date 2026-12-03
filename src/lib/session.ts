@@ -9,7 +9,7 @@ import { startCapture } from "./audio/capture";
 import type { CaptureHandle } from "./audio/capture";
 import { createSegmenter } from "./audio/segmenter";
 import type { Segmenter } from "./audio/segmenter";
-import { splitAudioFile } from "./audio/fileImport";
+import { splitAudioFile, validateImportSize } from "./audio/fileImport";
 import { holdWakeLock } from "./audio/wakeLock";
 import { pickRecorderMimeType } from "./audio/mime";
 import { transcribe } from "./ai/stt";
@@ -242,6 +242,7 @@ export async function stopRecording(): Promise<void> {
   try { await task; } finally { if (stopping === task) stopping = undefined; }
 }
 export async function importAudioFile(file: File, opts: { title: string; language: string; keepAudio: boolean; assist?: MeetingAssist; signal?: AbortSignal; onProgress?: (p: ImportProgress) => void }): Promise<string> {
+  validateImportSize(file); // Reject before creating a meeting or reading any of the file.
   await initSession();
   const meeting = makeMeeting({ title: opts.title, language: opts.language, keepAudio: opts.keepAudio, assist: opts.assist }, "file", "importing");
   const releaseRec = await acquireRecordingLock(meeting.id, deps.locks);
