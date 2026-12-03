@@ -249,6 +249,18 @@ describe("file imports", () => {
     await expect(importAudioFile(new File(["bad"], "input.wav"), options)).rejects.toMatchObject({ code: "decode-failed" });
     expect((await listMeetings())[0].status).toBe("stopped");
   });
+  it("rejects an oversized file before creating a meeting or reading it", async () => {
+    const splitAudioFile = vi.fn<typeof splitAudioFileFn>(async () => ({ durationMs: 0 }));
+    configure({ splitAudioFile });
+    const file = new File(["x"], "long.wav");
+    const arrayBuffer = vi.spyOn(file, "arrayBuffer");
+    Object.defineProperty(file, "size", { value: 512 * 1024 * 1024 + 1 });
+    await expect(importAudioFile(file, options)).rejects.toMatchObject({ code: "file-too-large" });
+    expect(splitAudioFile).not.toHaveBeenCalled();
+    expect(arrayBuffer).not.toHaveBeenCalled();
+    expect(await listMeetings()).toEqual([]);
+    expect(getRecordingState().phase).toBe("idle");
+  });
 });
 
 it("serializes checkpoints before finalization and clears the draft on final chunk commit", async () => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AudioChunk } from "../../types";
-import { findCutPoints, MAX_IMPORT_BYTES, splitAudioFile } from "./fileImport";
+import { findCutPoints, MAX_IMPORT_BYTES, splitAudioFile, validateImportSize } from "./fileImport";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -115,6 +115,22 @@ describe("splitAudioFile", () => {
     mockDecode([new Float32Array(10)]);
     const failure = new Error("consumer");
     await expect(splitAudioFile(new Blob(), { onChunk: async () => { throw failure; } })).rejects.toBe(failure);
+  });
+});
+
+describe("validateImportSize", () => {
+  it("accepts files just under and exactly at 512 MB", () => {
+    expect(MAX_IMPORT_BYTES).toBe(512 * 1024 * 1024);
+    expect(() => validateImportSize({ size: MAX_IMPORT_BYTES - 1 })).not.toThrow();
+    expect(() => validateImportSize({ size: MAX_IMPORT_BYTES })).not.toThrow();
+    expect(() => validateImportSize({ size: 0 })).not.toThrow();
+  });
+  it("rejects files over 512 MB with a localizable error", () => {
+    for (const size of [MAX_IMPORT_BYTES + 1, MAX_IMPORT_BYTES * 4, Number.NaN, Number.POSITIVE_INFINITY]) {
+      let error: unknown;
+      try { validateImportSize({ size }); } catch (cause) { error = cause; }
+      expect(error).toMatchObject({ code: "file-too-large" });
+    }
   });
 });
 
