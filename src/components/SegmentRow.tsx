@@ -1,5 +1,5 @@
 import { memo } from 'preact/compat';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { LoaderCircle, Pencil, Play, RotateCcw, Square, Volume2 } from 'lucide-preact';
 import type { Segment, SegmentProofread, SegmentTranslation } from '../types';
 import type { Translate } from '../i18n';
@@ -57,6 +57,13 @@ export const SegmentRow = memo(function SegmentRow({ segment, query, t, onError,
   const [retryingProofread, setRetryingProofread] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const urlRef = useRef<string | null>(null);
+  const idBase = useId();
+  const clockId = `${idBase}-clock`;
+  const statusId = `${idBase}-status`;
+  const errorId = `${idBase}-error`;
+  // Row controls are described by the segment's time and transcription status, so screen-reader
+  // users know which segment a button acts on and whether it is pending, failed or done.
+  const describedBy = segment.status === 'failed' ? `${clockId} ${statusId} ${errorId}` : `${clockId} ${statusId}`;
   const mounted = useRef(true);
   const translation = validSegmentTranslation(segment, targetLanguage);
   const proofread = validSegmentProofread(segment);
@@ -108,13 +115,13 @@ export const SegmentRow = memo(function SegmentRow({ segment, query, t, onError,
     finally { if (mounted.current) setRetryingProofread(false); }
   }
   return <article data-segment-id={segment.id} class={`segment segment-${segment.status}${speaking ? ' segment-speaking' : ''}`}>
-    <div class="segment-meta"><time class="clock">[{formatClock(segment.startMs)}]</time>{segment.edited && <span class="edited-label">{t('edited')}</span>}<div class="segment-actions">{segment.hasAudio && <button class="icon-button" aria-label={t('play')} onClick={() => void play()}><Play size={15} /></button>}<button class="icon-button" aria-label={t('edit')} onClick={() => { setDraft(segment.text); setEditing(true); }}><Pencil size={15} /></button>{segment.hasAudio && !segment.edited && segment.status !== 'transcribing' && <button class="icon-button" aria-label={t('retry')} onClick={() => void retry()}><RotateCcw size={15} /></button>}</div></div>
-    {editing ? <div class="segment-editor"><textarea aria-label={t('edit')} value={draft} onInput={event => setDraft(event.currentTarget.value)} rows={4} /><div class="button-row"><button class="primary" disabled={busy} onClick={() => void save()}>{t('save')}</button><button disabled={busy} onClick={() => setEditing(false)}>{t('cancel')}</button></div></div> : showOriginal && <button class="transcript-text" onClick={() => setEditing(true)} aria-label={`${t('edit')}: ${formatClock(segment.startMs)}`}>{segment.text ? <Highlight text={segment.text} query={query} /> : <span class="segment-placeholder">{t(segment.status)}</span>}</button>}
+    <div class="segment-meta"><time class="clock" id={clockId}>[{formatClock(segment.startMs)}]</time><span class="visually-hidden" id={statusId}>{t(segment.status)}</span>{segment.edited && <span class="edited-label">{t('edited')}</span>}<div class="segment-actions">{segment.hasAudio && <button class="icon-button" aria-label={t('play')} aria-describedby={describedBy} onClick={() => void play()}><Play size={15} aria-hidden="true" /></button>}<button class="icon-button" aria-label={t('edit')} aria-describedby={describedBy} onClick={() => { setDraft(segment.text); setEditing(true); }}><Pencil size={15} aria-hidden="true" /></button>{segment.hasAudio && !segment.edited && segment.status !== 'transcribing' && <button class="icon-button" aria-label={t('retry')} aria-describedby={describedBy} onClick={() => void retry()}><RotateCcw size={15} aria-hidden="true" /></button>}</div></div>
+    {editing ? <div class="segment-editor"><textarea aria-label={t('edit')} value={draft} onInput={event => setDraft(event.currentTarget.value)} rows={4} /><div class="button-row"><button class="primary" disabled={busy} onClick={() => void save()}>{t('save')}</button><button disabled={busy} onClick={() => setEditing(false)}>{t('cancel')}</button></div></div> : showOriginal && <button class="transcript-text" onClick={() => setEditing(true)} aria-label={`${t('edit')}: ${formatClock(segment.startMs)}`} aria-describedby={describedBy}>{segment.text ? <Highlight text={segment.text} query={query} /> : <span class="segment-placeholder">{t(segment.status)}</span>}</button>}
     {showOriginal && (proofread || needsProofread) && <div class="segment-correction" lang={language || undefined} dir="auto"><div class="correction-body"><span class="correction-reserve" aria-hidden="true">{segment.text}{'\n\u00a0'}</span><div class="correction-content" role="group" aria-label={t('correction')} tabIndex={proofreadChanged ? 0 : undefined}>{proofread ? proofreadChanged ? <CorrectionDiff before={segment.text} after={proofread.text} query={query} /> : <span class="segment-placeholder">{t('noCorrections')}</span> : proofreadFailed ? <span class="correction-error danger-text small">{t('proofreadFailed')} <button disabled={retryingProofread} onClick={() => void retryProofread()}>{t('proofreadRetry')}</button></span> : <span class="segment-placeholder" role="status">{t('proofreading')}</span>}</div></div>{proofread && <div class="correction-speech"><button class={`icon-button${speechLoading ? ' speech-loading' : ''}`} aria-label={t(speaking ? 'stopReading' : 'readCorrection')} title={speechLoading ? t('ttsLoading') : undefined} aria-pressed={speaking} aria-busy={speechLoading} onClick={() => speaking ? stopSpeech() : speak(`seg:${segment.id}`, [proofread.text], language)}>{speechLoading ? <LoaderCircle size={15} class="speech-spinner" /> : speaking ? <Square size={15} /> : <Volume2 size={15} />}</button>{speechHeadphones && <span class="small muted">{t('ttsHeadphones')}</span>}</div>}</div>}
     {translation && <p class="segment-translation" lang={translation.lang} dir="auto"><Highlight text={translation.text} query={query} /></p>}
     {needsTranslation && !translation && (translationFailed ? <p class="translation-error danger-text small">{t('translationFailed')} <button disabled={retryingTranslation} onClick={() => void retryTranslation()}>{t('translationRetry')}</button></p> : <p class="segment-placeholder translation-pending" role="status">{t('translating')}</p>)}
     {translationOnly && targetLanguage && !editing && !needsTranslation && !translation && <p class="segment-placeholder">{t(segment.status)}</p>}
-    {segment.status === 'failed' && <p class="danger-text small">{t(errorKey(segment.error))}</p>}
+    {segment.status === 'failed' && <p class="danger-text small" id={errorId}>{t(errorKey(segment.error))}</p>}
     {audioUrl && <audio class="segment-audio" controls autoPlay src={audioUrl} aria-label={t('play')} onPlay={() => stopSpeech()} />}
   </article>;
 }, (previous, next) => previous.query === next.query && previous.t === next.t && previous.onError === next.onError && previous.targetLanguage === next.targetLanguage && previous.translationOnly === next.translationOnly && previous.proofreadEnabled === next.proofreadEnabled && previous.language === next.language && previous.speaking === next.speaking && previous.speechLoading === next.speechLoading && previous.speechHeadphones === next.speechHeadphones &&

@@ -146,4 +146,34 @@ describe('transcript segment', () => {
     await act(() => render(h(SegmentRow, { ...props, segment, proofreadEnabled: false }), root));
     expect(root.querySelector('.segment-correction')).toBeNull();
   });
+  describe('accessible names and status', () => {
+    const accessibleName = (element: Element) => element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
+    const description = (element: Element) => (element.getAttribute('aria-describedby') ?? '').split(/\s+/u).filter(Boolean)
+      .map(id => document.getElementById(id)?.textContent?.trim() ?? '').join(' ');
+    const buttonByName = (name: string) => {
+      const matches = Array.from(root.querySelectorAll('button, [role="button"]')).filter(button => accessibleName(button) === name);
+      expect(matches).toHaveLength(1);
+      return matches[0] as HTMLButtonElement;
+    };
+    const expectEveryButtonNamed = () => {
+      for (const button of Array.from(root.querySelectorAll('button'))) expect(accessibleName(button)).not.toBe('');
+    };
+    it('names the controls of a failed segment and describes them with its time, status and error', async () => {
+      const failed: Segment = { ...segment, status: 'failed', text: '', error: 'stt-failed' };
+      await act(() => render(h(SegmentRow, { segment: failed, query: '', t: translator('en'), onError: vi.fn() }), root));
+      expectEveryButtonNamed();
+      for (const name of ['Play audio', 'Edit transcript', 'Retry', 'Edit transcript: 0:30']) {
+        const button = buttonByName(name);
+        expect(description(button)).toBe('[0:30] Transcription failed Transcription failed. Check the connection and retry.');
+      }
+    });
+    it('names the controls of a completed segment and exposes its status as text', async () => {
+      await act(() => render(h(SegmentRow, { segment, query: '', t: translator('en'), onError: vi.fn() }), root));
+      expectEveryButtonNamed();
+      for (const name of ['Play audio', 'Edit transcript', 'Retry', 'Edit transcript: 0:30']) expect(description(buttonByName(name))).toBe('[0:30] Transcribed');
+      await act(() => render(h(SegmentRow, { segment, query: '', t: translator('ja'), onError: vi.fn() }), root));
+      const ja = translator('ja');
+      expect(description(buttonByName(ja('play')))).toContain(ja('done'));
+    });
+  });
 });
