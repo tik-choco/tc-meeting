@@ -1,6 +1,7 @@
 import { extensionForMime } from "./audio/mime";
 
-export function newId(): string { return crypto.randomUUID(); }
+export { randomId as newId } from "@tik-choco/mistai";
+
 export function segmentId(meetingId: string, seq: number): string {
   return `${meetingId}:${String(seq).padStart(6, "0")}`;
 }
