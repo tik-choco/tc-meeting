@@ -244,3 +244,19 @@ it('cancelling generation suppresses a late summary result', async () => {
   expect(write).not.toHaveBeenCalled();
   expect((await realGetMeeting('m'))?.summary).toBeUndefined();
 });
+
+it('guides a meeting without segments to record or import, and keeps the waiting text while live', async () => {
+  vi.mocked(useMeeting).mockReturnValue({ meeting: { ...meeting, status: 'stopped', durationMs: 0 }, segments: [], loading: false, error: null, live: false, recording: { phase: 'idle', meetingId: null, elapsedMs: 0, level: 0 } });
+  await act(() => render(h(MeetingView, { id: 'm' }), root));
+  const empty = root.querySelector('.transcript-scroll .empty-state')!;
+  expect(empty.querySelector('h3')?.textContent).toBe('No transcript yet');
+  expect(Array.from(empty.querySelectorAll('button')).map(button => button.textContent)).toEqual(['Continue recording']);
+  const importLink = empty.querySelector<HTMLAnchorElement>('a[href="#/"]')!;
+  expect(importLink.textContent).toBe('Import audio file');
+  expect(empty.textContent).toContain('You can record before speech recognition is set up.');
+  expect(empty.querySelector('a[href="#/settings"]')).not.toBeNull();
+  vi.mocked(useMeeting).mockReturnValue({ meeting: { ...meeting, status: 'recording', durationMs: 0 }, segments: [], loading: false, error: null, live: true, recording: { phase: 'recording', meetingId: 'm', elapsedMs: 0, level: 0 } });
+  await act(() => render(h(MeetingView, { id: 'm' }), root));
+  expect(root.querySelector('.transcript-scroll .empty-state')).toBeNull();
+  expect(root.querySelector('.empty-transcript')?.textContent).toBe('Segments will appear here as audio is saved.');
+});
