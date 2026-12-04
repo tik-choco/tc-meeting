@@ -95,6 +95,7 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
           )} />
           {firstRecording && supported && <p class="muted small">{t('firstRecordingHint')}</p>}
           <button class="primary start-button" type="submit" disabled={busy || active || !!importer.progress || !supported}><Mic size={20} />{busy ? t('loading') : t('start')}</button>
+          {firstRecording && <a class="button" href={routeHash({ page: 'sample' })}><AudioLines size={18} aria-hidden="true" />{t('openSampleMeeting')}</a>}
         </form>
       </section>
       <section class="card import-card"><div class="import-symbol"><FileAudio size={32} /></div><h2>{t('importAudio')}</h2><p class="muted">{t('importingHint')}</p>

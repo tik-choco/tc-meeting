@@ -1,7 +1,8 @@
-export type HashState = { page: 'home' } | { page: 'settings' } | { page: 'meeting'; id: string };
+export type HashState = { page: 'home' } | { page: 'settings' } | { page: 'sample' } | { page: 'meeting'; id: string };
 export function parseHash(hash: string): HashState {
   const body = hash.replace(/^#/, '');
   if (body === '/settings' || body === '/settings/') return { page: 'settings' };
+  if (body === '/sample' || body === '/sample/') return { page: 'sample' };
   const match = /^\/m\/([^/]+)\/?$/.exec(body);
   if (match) {
     try {
@@ -13,6 +14,7 @@ export function parseHash(hash: string): HashState {
 }
 export function readHash(): HashState { return parseHash(location.hash); }
 export function routeHash(route: HashState): string {
+  if (route.page === 'sample') return '#/sample';
   return route.page === 'meeting' ? `#/m/${encodeURIComponent(route.id)}` : route.page === 'settings' ? '#/settings' : '#/';
 }
 export function writeHash(route: HashState): void { location.hash = routeHash(route); }
