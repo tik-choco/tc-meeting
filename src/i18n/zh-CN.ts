@@ -16,7 +16,7 @@ export const zhCN: Messages = {
   sampleAgenda: '请在周五前分享议程草案。',
   firstUsePurpose: '现在即可录音或导入音频，配置 AI 后可将音频转为文字稿或会议纪要。',
   firstRecordingHint: '无需设置语音识别，即可录音和回听。', firstPlaybackHint: '选择“{play}”即可回听录音。',
-  newMeeting: '新建会议', meeting: '会议', title: '标题', language: '识别语言', auto: '自动检测', source: '音频来源', mic: '麦克风', 'mic+tab': '麦克风＋标签页音频', microphone: '麦克风设备', defaultMic: '系统默认', unnamedMic: '麦克风 {number}', refreshDevices: '刷新麦克风列表', keepAudio: '转写后保留音频', start: '开始录音', importAudio: '导入音频或视频', importingHint: '音频和视频文件大小上限为 {importLimit}。', importing: '导入中', cancel: '取消',
+  newMeeting: '新建会议', meeting: '会议', title: '标题', language: '识别语言', auto: '自动检测', source: '音频来源', mic: '麦克风', 'mic+tab': '麦克风＋标签页音频', microphone: '麦克风设备', defaultMic: '系统默认', unnamedMic: '麦克风 {number}', refreshDevices: '刷新麦克风列表', keepAudio: '转写后保留音频', start: '开始录音', importAudio: '导入音频或视频', homeImportFiles: '导入音频或视频文件', importingHint: '音频和视频文件大小上限为 {importLimit}。', importing: '导入中', cancel: '取消',
   tabAudioHint: '在共享选择窗口中选择要录制的标签页，如果有共享标签页音频的选项，请将其开启。',
   tabAudioUnavailable: '此浏览器无法录制标签页音频，请使用麦克风录音。',
   sttReady: '转写已就绪', sttMissing: '您现在就可以录音，之后再设置语音识别来转写。设置完成后，即可转写已保存的音频。', configure: '打开 AI 设置', reopenLatestMeeting: '重新打开最近的会议', yourMeetings: '您的会议', emptyMeetings: '从这里开始记录对话。', emptyMeetingsHint: '开始录音或导入文件，创建第一份转写。', open: '打开会议', delete: '删除', deleteConfirm: '删除此会议、转写和音频？此操作无法撤销。', progress: '{done} / {total} 段', recording: '录音中', paused: '已暂停', stopped: '已停止', interrupted: '已中断', loading: '加载中…', pause: '暂停', resume: '继续', recordingResumed: '已继续录音', stop: '停止录音', continue: '继续录音', level: '麦克风音量', tabEnded: '标签页音频共享已结束。麦克风仍在录音。', recordingUnsupported: '此浏览器无法录音。您仍可导入音频文件。', liveMeeting: '打开正在录音的会议',

@@ -16,7 +16,7 @@ export const zhTW: Messages = {
   sampleAgenda: '請在星期五前分享議程草案。',
   firstUsePurpose: '現在即可錄音或匯入音訊，設定 AI 後可將音訊轉為逐字稿或會議紀錄。',
   firstRecordingHint: '無須設定語音辨識，即可錄音和回聽。', firstPlaybackHint: '選擇「{play}」即可回聽錄音。',
-  newMeeting: '新增會議', meeting: '會議', title: '標題', language: '辨識語言', auto: '自動偵測', source: '音訊來源', mic: '麥克風', 'mic+tab': '麥克風＋分頁音訊', microphone: '麥克風裝置', defaultMic: '系統預設', unnamedMic: '麥克風 {number}', refreshDevices: '重新整理麥克風清單', keepAudio: '轉錄後保留音訊', start: '開始錄音', importAudio: '匯入音訊或影片', importingHint: '音訊和影片檔案大小上限為 {importLimit}。', importing: '匯入中', cancel: '取消',
+  newMeeting: '新增會議', meeting: '會議', title: '標題', language: '辨識語言', auto: '自動偵測', source: '音訊來源', mic: '麥克風', 'mic+tab': '麥克風＋分頁音訊', microphone: '麥克風裝置', defaultMic: '系統預設', unnamedMic: '麥克風 {number}', refreshDevices: '重新整理麥克風清單', keepAudio: '轉錄後保留音訊', start: '開始錄音', importAudio: '匯入音訊或影片', homeImportFiles: '匯入音訊或影片檔案', importingHint: '音訊和影片檔案大小上限為 {importLimit}。', importing: '匯入中', cancel: '取消',
   tabAudioHint: '請在共用選擇視窗中選取要錄製的分頁，並在有共用分頁音訊選項時開啟該選項。',
   tabAudioUnavailable: '這個瀏覽器無法錄製分頁音訊，請使用麥克風錄音。',
   sttReady: '轉錄已就緒', sttMissing: '您現在就可以錄音，之後再設定語音辨識來轉錄。設定完成後，即可轉錄已儲存的音訊。', configure: '開啟 AI 設定', reopenLatestMeeting: '重新開啟最近的會議', yourMeetings: '您的會議', emptyMeetings: '從這裡開始記錄對話。', emptyMeetingsHint: '開始錄音或匯入檔案，建立第一份逐字稿。', open: '開啟會議', delete: '刪除', deleteConfirm: '刪除此會議、逐字稿與音訊？此操作無法復原。', progress: '{done} / {total} 段', recording: '錄音中', paused: '已暫停', stopped: '已停止', interrupted: '已中斷', loading: '載入中…', pause: '暫停', resume: '繼續', recordingResumed: '已繼續錄音', stop: '停止錄音', continue: '繼續錄音', level: '麥克風音量', tabEnded: '分頁音訊分享已結束。麥克風仍在錄音。', recordingUnsupported: '此瀏覽器無法錄音。您仍可匯入音訊檔案。', liveMeeting: '開啟正在錄音的會議',
