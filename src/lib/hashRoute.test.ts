@@ -8,6 +8,8 @@ describe('hash routes', () => {
     expect(parseHash('#/m/hello%20world')).toEqual({ page: 'meeting', id: 'hello world' });
     const route = { page: 'meeting', id: 'meeting?#1' } as const;
     expect(parseHash(routeHash(route))).toEqual(route);
+    const setup = { page: 'settings', returnMeetingId: route.id } as const;
+    expect(parseHash(routeHash(setup))).toEqual(setup);
   });
   it('returns home for unknown, malformed or ambiguous paths', () => {
     for (const hash of ['', '#', '#unknown', '#/other', '#/m/', '#/m/%ZZ', '#/m/a/b', '#/m/%2F', '#/m/%00', '#/settings/extra']) expect(parseHash(hash)).toEqual({ page: 'home' });

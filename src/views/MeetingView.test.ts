@@ -277,8 +277,7 @@ it('guides a meeting without segments to record or import, and keeps the waiting
   expect(Array.from(empty.querySelectorAll('button')).map(button => button.textContent)).toEqual(['Continue recording']);
   const importLink = empty.querySelector<HTMLAnchorElement>('a[href="#/"]')!;
   expect(importLink.textContent).toBe('Import audio file');
-  expect(empty.textContent).toContain('You can record before speech recognition is set up.');
-  expect(empty.querySelector('a[href="#/settings"]')).not.toBeNull();
+  expect(root.textContent).not.toContain('Set up speech recognition');
   vi.mocked(useMeeting).mockReturnValue({ meeting: { ...meeting, status: 'recording', durationMs: 0 }, segments: [], loading: false, error: null, live: true, recording: { phase: 'recording', meetingId: 'm', elapsedMs: 0, level: 0 } });
   await act(() => render(h(MeetingView, { id: 'm' }), root));
   expect(root.querySelector('.transcript-scroll .empty-state')).toBeNull();
