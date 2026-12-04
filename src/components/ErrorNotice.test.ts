@@ -55,6 +55,17 @@ describe('error notice', () => {
     expect(alert?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it.each([
+    ['en', 'Dismiss'],
+    ['ja', '閉じる'],
+    ['zh-CN', '关闭'],
+    ['zh-TW', '關閉'],
+  ])('gives the dismiss button a localized accessible name in %s', async (locale, name) => {
+    current.locale = locale;
+    await act(() => render(h(ErrorNotice, { error: new AppError('mic-denied'), onDismiss: vi.fn() }), root));
+    expect(root.querySelector('button')?.getAttribute('aria-label')).toBe(name);
+  });
+
   for (const [locale, kinds] of Object.entries(expected) as [Locale, typeof expected[Locale]][]) {
     it(`gives a localized reason and next step for each known error kind in ${locale}`, async () => {
       current.locale = locale;
