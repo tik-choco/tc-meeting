@@ -6,6 +6,7 @@ export const en = {
   'error.tts-unsupported': 'The configured voice is unavailable in this browser. Choose another voice in settings.',
   home: 'Meetings', settings: 'Settings', theme: 'Toggle theme', light: 'Light', dark: 'Dark',
   storageOnboarding: 'Meetings and audio are stored only in this browser. Clearing site data deletes them. To back up a transcript, open the meeting and choose Export.',
+  moreOptions: 'More options', selectedSource: 'Audio source: {source}',
   firstRecordingHint: 'You can record and listen without setting up speech recognition.', firstPlaybackHint: 'Select {play} to hear your recording.',
   newMeeting: 'New meeting', meeting: 'Meeting', title: 'Title', language: 'Recognition language', auto: 'Detect automatically',
   source: 'Audio source', mic: 'Microphone', 'mic+tab': 'Microphone + tab audio', microphone: 'Microphone device', defaultMic: 'System default', unnamedMic: 'Microphone {number}', refreshDevices: 'Refresh microphones', keepAudio: 'Keep audio after transcription',

@@ -7,6 +7,7 @@ export const zhCN: Messages = {
   'error.tts-unsupported': '此浏览器无法使用设置的语音。请在设置中选择其他语音。',
   home: '会议', settings: '设置', theme: '切换主题', light: '浅色', dark: '深色',
   storageOnboarding: '会议和音频仅保存在此浏览器中。清除网站数据会将其删除。要备份转写文本，请打开会议并选择“导出”。',
+  moreOptions: '更多选项', selectedSource: '音频来源：{source}',
   firstRecordingHint: '无需设置语音识别，即可录音和回听。', firstPlaybackHint: '选择“{play}”即可回听录音。',
   newMeeting: '新建会议', meeting: '会议', title: '标题', language: '识别语言', auto: '自动检测', source: '音频来源', mic: '麦克风', 'mic+tab': '麦克风＋标签页音频', microphone: '麦克风设备', defaultMic: '系统默认', unnamedMic: '麦克风 {number}', refreshDevices: '刷新麦克风列表', keepAudio: '转写后保留音频', start: '开始录音', importAudio: '导入音频文件', importingHint: '音频和视频文件 · 自动分段处理', importing: '导入中', cancel: '取消',
   sttReady: '转写已就绪', sttMissing: '请设置语音识别以转写会议。您可以先录音，设置完成后再转写已保存的音频。', configure: '打开 AI 设置', reopenLatestMeeting: '重新打开最近的会议', yourMeetings: '您的会议', emptyMeetings: '从这里开始记录对话。', emptyMeetingsHint: '开始录音或导入文件，创建第一份转写。', open: '打开会议', delete: '删除', deleteConfirm: '删除此会议、转写和音频？此操作无法撤销。', progress: '{done} / {total} 段', recording: '录音中', paused: '已暂停', stopped: '已停止', interrupted: '已中断', loading: '加载中…', pause: '暂停', resume: '继续', recordingResumed: '已继续录音', stop: '停止录音', continue: '继续录音', level: '麦克风音量', tabEnded: '标签页音频共享已结束。麦克风仍在录音。', recordingUnsupported: '此浏览器无法录音。您仍可导入音频文件。', liveMeeting: '打开正在录音的会议',

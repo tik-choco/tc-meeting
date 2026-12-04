@@ -1,5 +1,5 @@
-import { useRef, useState } from 'preact/hooks';
-import { ArrowUpRight, AudioLines, FileAudio, Info, Mic, Trash2, X } from 'lucide-preact';
+import { useId, useRef, useState } from 'preact/hooks';
+import { ArrowUpRight, AudioLines, ChevronDown, FileAudio, Info, Mic, Trash2, X } from 'lucide-preact';
 import { errorKey } from '../i18n';
 import { useLocale } from '../hooks/useLocale';
 import { useMeetings } from '../hooks/useMeetings';
@@ -29,6 +29,8 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
   const [prefs, setPrefs] = useState(loadPrefs);
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
+  const optionsId = useId();
   const [error, setError] = useState<unknown>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   let supported = false;
@@ -82,7 +84,11 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
       <section class="card new-meeting"><div class="section-heading"><h2>{t('newMeeting')}</h2><Mic size={21} /></div>
         <form onSubmit={event => { event.preventDefault(); void start(); }}>
           <label class="field"><span>{t('title')}</span><input value={title} placeholder={defaultTitle()} maxLength={300} onInput={event => setTitle(event.currentTarget.value)} /></label>
-          <RecordingFields prefs={prefs} onChange={setPrefs} />
+          <div class="options-disclosure">
+            <span class="muted small">{t('selectedSource', { source: t(prefs.defaultSource) })}</span>
+            <button type="button" class="disclosure-button" aria-expanded={showOptions} aria-controls={optionsId} onClick={() => setShowOptions(open => !open)}>{t('moreOptions')}<ChevronDown size={16} aria-hidden="true" /></button>
+          </div>
+          <div id={optionsId} class="options-panel" hidden={!showOptions}><RecordingFields prefs={prefs} onChange={setPrefs} /></div>
           {!supported && <p class="muted">{t('recordingUnsupported')}</p>}
           <ErrorNotice error={error} onDismiss={() => setError(null)} action={errorKey(error) === 'error.mic-denied' && (
             <button type="button" disabled={importDisabled} onClick={openImporter}><FileAudio size={18} />{t('importAudio')}</button>
