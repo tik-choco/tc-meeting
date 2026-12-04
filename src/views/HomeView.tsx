@@ -94,6 +94,7 @@ export function HomeView({ importer, onFirstRecording }: { importer: ReturnType<
   const meetingActions = <div class="home-grid" key="meeting-actions">
     <section class="card new-meeting"><div class="section-heading"><h2>{t('newMeeting')}</h2><Mic size={21} /></div>
       <form onSubmit={event => { event.preventDefault(); void start(); }}>
+        {firstRecording && <p class="muted small">{t('firstUsePurpose')}</p>}
         <label class="field"><span>{t('title')}</span><input value={title} placeholder={defaultTitle()} maxLength={300} onInput={event => setTitle(event.currentTarget.value)} /></label>
         <div class="options-disclosure">
           <span class="muted small">{t('selectedSource', { source: t(prefs.defaultSource) })}</span>

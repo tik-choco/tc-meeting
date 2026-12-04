@@ -14,6 +14,7 @@ export const zhTW: Messages = {
   sampleAudioLanguage: '音訊為英語。',
   sampleKickoff: '感謝大家參加專案啟動會議。',
   sampleAgenda: '請在星期五前分享議程草案。',
+  firstUsePurpose: '現在即可錄音或匯入音訊，設定 AI 後可將音訊轉為逐字稿或會議紀錄。',
   firstRecordingHint: '無須設定語音辨識，即可錄音和回聽。', firstPlaybackHint: '選擇「{play}」即可回聽錄音。',
   newMeeting: '新增會議', meeting: '會議', title: '標題', language: '辨識語言', auto: '自動偵測', source: '音訊來源', mic: '麥克風', 'mic+tab': '麥克風＋分頁音訊', microphone: '麥克風裝置', defaultMic: '系統預設', unnamedMic: '麥克風 {number}', refreshDevices: '重新整理麥克風清單', keepAudio: '轉錄後保留音訊', start: '開始錄音', importAudio: '匯入音訊或影片', importingHint: '音訊和影片檔案大小上限為 {importLimit}。', importing: '匯入中', cancel: '取消',
   tabAudioHint: '請在共用選擇視窗中選取要錄製的分頁，並在有共用分頁音訊選項時開啟該選項。',

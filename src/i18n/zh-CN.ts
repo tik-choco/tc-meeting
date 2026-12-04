@@ -14,6 +14,7 @@ export const zhCN: Messages = {
   sampleAudioLanguage: '音频为英语。',
   sampleKickoff: '感谢大家参加项目启动会。',
   sampleAgenda: '请在周五前分享议程草案。',
+  firstUsePurpose: '现在即可录音或导入音频，配置 AI 后可将音频转为文字稿或会议纪要。',
   firstRecordingHint: '无需设置语音识别，即可录音和回听。', firstPlaybackHint: '选择“{play}”即可回听录音。',
   newMeeting: '新建会议', meeting: '会议', title: '标题', language: '识别语言', auto: '自动检测', source: '音频来源', mic: '麦克风', 'mic+tab': '麦克风＋标签页音频', microphone: '麦克风设备', defaultMic: '系统默认', unnamedMic: '麦克风 {number}', refreshDevices: '刷新麦克风列表', keepAudio: '转写后保留音频', start: '开始录音', importAudio: '导入音频或视频', importingHint: '音频和视频文件大小上限为 {importLimit}。', importing: '导入中', cancel: '取消',
   tabAudioHint: '在共享选择窗口中选择要录制的标签页，如果有共享标签页音频的选项，请将其开启。',

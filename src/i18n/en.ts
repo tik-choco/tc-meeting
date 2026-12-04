@@ -13,6 +13,7 @@ export const en = {
   sampleAudioLanguage: 'The audio is in English.',
   sampleKickoff: 'Thanks for joining the project kickoff.',
   sampleAgenda: 'Please share your draft agenda by Friday.',
+  firstUsePurpose: 'Record or import audio now, then turn it into a transcript or meeting minutes after setting up AI.',
   firstRecordingHint: 'You can record and listen without setting up speech recognition.', firstPlaybackHint: 'Select {play} to hear your recording.',
   newMeeting: 'New meeting', meeting: 'Meeting', title: 'Title', language: 'Recognition language', auto: 'Detect automatically',
   source: 'Audio source', mic: 'Microphone', 'mic+tab': 'Microphone + tab audio', microphone: 'Microphone device', defaultMic: 'System default', unnamedMic: 'Microphone {number}', refreshDevices: 'Refresh microphones', keepAudio: 'Keep audio after transcription',
