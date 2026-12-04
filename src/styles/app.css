@@ -5,6 +5,7 @@ button, .button {
   transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 button:hover, .button:hover { background: var(--surface-2); border-color: var(--border-strong); text-decoration: none; }
+button:focus-visible, .button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
 button.primary:hover { background: var(--primary-hover); }
