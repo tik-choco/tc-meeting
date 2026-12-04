@@ -1,5 +1,6 @@
 import type { Messages } from './en';
 export const ja: Messages = {
+  recordingTabTitle: '{state} {elapsed} · TC Meeting',
   readCorrection: '添削文を読み上げる', readAllCorrections: '添削文をまとめて読み上げる', stopReading: '読み上げを停止', ttsLoading: '音声を読み込み中…',
   ttsFallback: '設定した音声を利用できなかったため、ブラウザーの音声で読み上げます。', ttsHeadphones: '読み上げ音声がマイクに入る場合があります。ヘッドホンをご利用ください。',
   ttsTest: '音声をテスト', ttsTestSample: '添削した文章を読み上げる音声のサンプルです。',

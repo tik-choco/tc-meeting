@@ -4,6 +4,7 @@ import '@tik-choco/mistai/ui.css';
 import { getQueue, initSession } from './lib/session';
 import { getAssist } from './lib/assist';
 import { onHashChange, readHash } from './lib/hashRoute';
+import { formatClock } from './lib/format';
 import { LocaleProvider, useLocale } from './hooks/useLocale';
 import { useTheme } from './hooks/useTheme';
 import { useRecordingState } from './hooks/useRecordingState';
@@ -32,6 +33,10 @@ function AppShell() {
   const recording = useRecordingState();
   const importer = useImporter();
   const stt = useSttStatus();
+  const tabTitle = recording.phase === 'recording' || recording.phase === 'paused'
+    ? t('recordingTabTitle', { state: t(recording.phase), elapsed: formatClock(recording.elapsedMs) })
+    : 'TC Meeting';
+  useEffect(() => { document.title = tabTitle; }, [tabTitle]);
   useEffect(() => onHashChange(setRoute), []);
   useEffect(() => {
     let active = true;

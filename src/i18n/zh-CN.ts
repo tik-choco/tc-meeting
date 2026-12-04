@@ -1,5 +1,6 @@
 import type { Messages } from './en';
 export const zhCN: Messages = {
+  recordingTabTitle: '{state} {elapsed} · TC Meeting',
   readCorrection: '朗读修正文', readAllCorrections: '朗读所有修正文', stopReading: '停止朗读', ttsLoading: '正在加载语音…',
   ttsFallback: '无法使用设置的语音，正在使用浏览器语音。', ttsHeadphones: '麦克风可能会录入播放的语音。请使用耳机。',
   ttsTest: '测试语音', ttsTestSample: '这是用于朗读修正后文本的语音示例。',
