@@ -19,7 +19,7 @@ export const ja: Messages = {
   newMeeting: '新しい会議', meeting: '会議', title: 'タイトル', language: '音声認識の言語', auto: '自動検出', source: '音声ソース', mic: 'マイク', 'mic+tab': 'マイク＋タブの音声', microphone: 'マイクデバイス', defaultMic: 'システムの既定', unnamedMic: 'マイク {number}', refreshDevices: 'マイク一覧を更新', keepAudio: '文字起こし後も音声を保存',
   tabAudioHint: '共有画面で録音したいタブを選び、タブの音声を共有するオプションが表示されたらオンにしてください。',
   tabAudioUnavailable: 'このブラウザーではタブの音声を録音できません。マイクで録音してください。',
-  start: '録音を開始', importAudio: '音声・動画を取り込む', importingHint: '音声・動画ファイルは {importLimit} まで取り込めます。', importing: '取り込み中', cancel: 'キャンセル',
+  start: '録音を開始', importAudio: '音声・動画を取り込む', homeImportFiles: '音声・動画ファイルを取り込む', importingHint: '音声・動画ファイルは {importLimit} まで取り込めます。', importing: '取り込み中', cancel: 'キャンセル',
   sttReady: '文字起こしの準備ができています', sttMissing: '今すぐ録音でき、文字起こし用の音声認識は後から設定できます。設定後は、保存済みの音声を文字起こしできます。', configure: 'AI 設定を開く',
   reopenLatestMeeting: '最近の会議を開く', yourMeetings: '会議一覧', emptyMeetings: 'ここから会話を記録しましょう。', emptyMeetingsHint: '録音するかファイルを取り込むと、文字起こしを作成できます。', open: '会議を開く', delete: '削除', deleteConfirm: 'この会議と文字起こし、音声を削除しますか？元に戻せません。',
   progress: '{done} / {total} 区間', recording: '録音中', paused: '一時停止', stopped: '録音終了', interrupted: '中断', loading: '読み込み中…', pause: '一時停止', resume: '再開', recordingResumed: '録音を再開しました', stop: '録音を終了', continue: '録音を追加', level: 'マイク音量', tabEnded: 'タブの音声共有が終了しました。マイクの録音は継続しています。', recordingUnsupported: 'このブラウザーでは録音できません。音声ファイルは取り込めます。', liveMeeting: '録音中の会議を開く',
