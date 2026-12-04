@@ -1,4 +1,5 @@
 export const en = {
+  recordingTabTitle: '{state} {elapsed} · TC Meeting',
   readCorrection: 'Read correction aloud', readAllCorrections: 'Read corrections aloud', stopReading: 'Stop reading', ttsLoading: 'Loading voice…',
   ttsFallback: "Couldn't use the configured voice; using the browser voice.", ttsHeadphones: 'Playback can be picked up by the mic. Use headphones.',
   ttsTest: 'Test voice', ttsTestSample: 'This is a sample of the voice used to read corrections aloud.',

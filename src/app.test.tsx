@@ -2,14 +2,15 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it, vi } from 'vitest';
 import { App } from './app';
-import { initSession, startNewMeeting } from './lib/session';
+import { initSession, startNewMeeting, subscribeRecording } from './lib/session';
+import type { RecordingState } from './lib/session';
 import { savePrefs } from './lib/prefs';
 import { translator } from './i18n';
 
 vi.mock('./lib/session', () => ({
   initSession: vi.fn(),
   getRecordingState: () => ({ phase: 'idle', meetingId: null, elapsedMs: 0, level: 0 }),
-  subscribeRecording: () => () => {},
+  subscribeRecording: vi.fn(() => () => {}),
   startNewMeeting: vi.fn().mockResolvedValue('meeting'),
 }));
 vi.mock('./lib/assist', () => ({ getAssist: () => ({ setLocale: vi.fn() }) }));
@@ -68,6 +69,43 @@ it('retries startup once while pending and preserves the Home title', async () =
     root.remove();
     localStorage.clear();
     history.replaceState(null, '', '#/');
+  }
+});
+
+it('shows recording state and elapsed time in the tab title', async () => {
+  const originalTitle = document.title;
+  const root = document.createElement('div');
+  const listeners = new Set<(state: RecordingState) => void>();
+  const idle: RecordingState = { phase: 'idle', meetingId: null, elapsedMs: 0, level: 0 };
+  vi.mocked(subscribeRecording).mockImplementation(listener => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  });
+  const emit = (state: RecordingState) => act(() => {
+    listeners.forEach(listener => listener(state));
+  });
+  savePrefs({ locale: 'en' });
+  document.body.append(root);
+
+  try {
+    await act(async () => render(<App />, root));
+    expect(document.title).toBe('TC Meeting');
+
+    const recording: RecordingState = { ...idle, phase: 'recording', meetingId: 'meeting', elapsedMs: 65_000 };
+    await emit(recording);
+    expect(document.title).toBe('Recording 1:05 · TC Meeting');
+    await emit({ ...recording, elapsedMs: 66_000 });
+    expect(document.title).toBe('Recording 1:06 · TC Meeting');
+    await emit({ ...recording, phase: 'paused', elapsedMs: 66_000 });
+    expect(document.title).toBe('Paused 1:06 · TC Meeting');
+    await emit(idle);
+    expect(document.title).toBe('TC Meeting');
+  } finally {
+    act(() => render(null, root));
+    root.remove();
+    vi.mocked(subscribeRecording).mockReset();
+    document.title = originalTitle;
+    localStorage.clear();
   }
 });
 
