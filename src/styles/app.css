@@ -36,6 +36,11 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--primary); 
 .mic-select { display: flex; align-items: end; gap: var(--space-2); }
 .mic-select .field { flex: 1; }
 .mic-select .icon-button { height: 42px; }
+.options-disclosure { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+.disclosure-button { padding: var(--space-1) var(--space-2); border-color: transparent; background: transparent; color: var(--text-muted); }
+.disclosure-button svg { transition: transform var(--dur-fast) var(--ease); }
+.disclosure-button[aria-expanded=true] svg { transform: rotate(180deg); }
+.options-panel:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-4); }
 .start-button { width: 100%; min-height: 48px; margin-top: var(--space-2); }
 .import-card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--space-4); background: linear-gradient(155deg, var(--surface), var(--primary-soft)); }
 .import-card p { max-width: 230px; font-size: .875rem; }

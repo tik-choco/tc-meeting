@@ -174,6 +174,44 @@ describe('Home view', () => {
     expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ chunkProfile: 'fast', assist: { translateTo: 'ja', liveNotes: false, proofread: true } }));
     expect(JSON.parse(localStorage.getItem('tc-meeting:prefs-v1')!)).toMatchObject({ chunkProfile: 'fast', proofread: true });
   });
+  it.each(Object.keys(messages) as Locale[])('keeps advanced options collapsed behind a disclosure in %s', async locale => {
+    localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale }));
+    const t = translator(locale);
+    await mount();
+    const form = root.querySelector('form')!;
+    const toggle = Array.from(form.querySelectorAll('button')).find(button => button.textContent === t('moreOptions'))!;
+    const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+    expect(toggle.type).toBe('button');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hidden).toBe(true);
+    expect(panel.textContent).toContain(t('language'));
+    expect(form.textContent).toContain(t('selectedSource', { source: t('mic') }));
+    // The title, source summary and disclosure come before the start button; the settings stay out of view.
+    const visible = Array.from(form.children).filter(child => !(child as HTMLElement).hidden).map(child => child.textContent).join('|');
+    expect(visible).not.toContain(t('language'));
+    expect(visible).not.toContain(t('microphone'));
+    await act(() => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hidden).toBe(false);
+    await act(() => toggle.click());
+    expect(panel.hidden).toBe(true);
+  });
+  it('uses saved settings, keeps edits across collapsing, and passes them to recording', async () => {
+    localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale: 'en', defaultLanguage: 'ja', keepAudio: false, chunkProfile: 'fast' }));
+    await mount();
+    const form = root.querySelector('form')!;
+    const toggle = Array.from(form.querySelectorAll('button')).find(button => button.textContent === 'More options')!;
+    const language = Array.from(form.querySelectorAll('label')).find(label => label.textContent?.includes('Recognition language'))!.querySelector('select')!;
+    expect(language.value).toBe('ja');
+    await act(() => toggle.click());
+    await act(() => { language.value = 'fr'; language.dispatchEvent(new Event('change', { bubbles: true })); });
+    await act(() => toggle.click());
+    await act(() => toggle.click());
+    expect(language.value).toBe('fr');
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ language: 'fr', source: 'mic', keepAudio: false, chunkProfile: 'fast' }));
+    expect(JSON.parse(localStorage.getItem('tc-meeting:prefs-v1')!)).toMatchObject({ defaultLanguage: 'fr', keepAudio: false, chunkProfile: 'fast' });
+  });
   it('keeps the form available when database loading or subscription throws', async () => {
     vi.mocked(listMeetings).mockRejectedValueOnce(new Error('stub'));
     vi.mocked(subscribeDb).mockImplementationOnce(() => { throw new Error('stub'); });
