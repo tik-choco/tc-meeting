@@ -73,7 +73,7 @@ describe('Home view', () => {
   });
   it('renders creation, import, empty meetings and setup link with mocked integrations', async () => {
     await mount();
-    expect(root.textContent).toContain('New meeting'); expect(root.textContent).toContain('Import audio file');
+    expect(root.textContent).toContain('New meeting'); expect(root.textContent).toContain('Import audio or video');
     expect(root.textContent).toContain('Your conversations start here.'); expect(root.querySelector('a[href="#/settings"]')).not.toBeNull();
     const start = root.querySelector('button[type="submit"]') as HTMLButtonElement;
     expect(start.disabled).toBe(false);
@@ -106,7 +106,7 @@ describe('Home view', () => {
     const empty = root.querySelector('.meeting-list .empty-state')!;
     expect(empty.querySelector('h3')?.textContent).toBe('Your conversations start here.');
     const buttons = Array.from(empty.querySelectorAll('button'));
-    expect(buttons.map(button => button.textContent)).toEqual(['Start recording', 'Import audio file']);
+    expect(buttons.map(button => button.textContent)).toEqual(['Start recording', 'Import audio or video']);
     const input = root.querySelector<HTMLInputElement>('input[type="file"]')!;
     const click = vi.spyOn(input, 'click').mockImplementation(() => {});
     await act(() => buttons[1].click());
@@ -114,6 +114,20 @@ describe('Home view', () => {
     await act(async () => buttons[0].click());
     expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ source: 'mic' }));
     expect(location.hash).toBe('#/m/new-meeting');
+  });
+  it.each([
+    ['en', 'Import audio or video', 'Audio and video files up to 512 MB.'],
+    ['ja', '音声・動画を取り込む', '音声・動画ファイルは 512 MB まで取り込めます。'],
+    ['zh-CN', '导入音频或视频', '音频和视频文件大小上限为 512 MB。'],
+    ['zh-TW', '匯入音訊或影片', '音訊和影片檔案大小上限為 512 MB。'],
+  ])('shows the accepted file types and limit before import in %s', async (locale, label, hint) => {
+    localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale }));
+    await mount();
+    const card = root.querySelector('.import-card')!;
+    expect(card.querySelector('button')?.textContent).toBe(label);
+    expect(card.querySelector('p')?.textContent).toBe(hint);
+    expect(card.querySelector('input')?.accept).toBe('audio/*,video/*');
+    expect(importer.start).not.toHaveBeenCalled();
   });
   it('opens the existing picker after microphone denial and keeps the title for retry', async () => {
     localStorage.setItem('tc-meeting:prefs-v1', '{"locale":"ja"}');
@@ -155,7 +169,8 @@ describe('Home view', () => {
     expect(notice.textContent).toBe(translator('en')('error.mic-unavailable'));
     expect(Array.from(notice.querySelectorAll('button'), button => button.getAttribute('aria-label'))).toEqual(['Dismiss']);
   });
-  it('passes the selected assist options to recording and import', async () => {
+  it.each([['conversation.wav', 'audio/wav'], ['conversation.webm', 'video/webm']])(
+    'passes the selected assist options to recording and import for %s', async (name, type) => {
     await mount();
     const select = Array.from(root.querySelectorAll('label')).find(label => label.textContent?.includes('Translation language'))!.querySelector('select')!;
     const checkbox = Array.from(root.querySelectorAll('label')).find(label => label.textContent?.includes('Keep live notes updated'))!.querySelector('input')!;
@@ -166,7 +181,7 @@ describe('Home view', () => {
     await act(() => proofread.click());
     await act(() => { chunks.value = 'fast'; chunks.dispatchEvent(new Event('change', { bubbles: true })); });
     const input = root.querySelector<HTMLInputElement>('input[type="file"]')!;
-    const file = new File(['audio'], 'conversation.wav', { type: 'audio/wav' });
+    const file = new File(['fixture'], name, { type });
     Object.defineProperty(input, 'files', { configurable: true, value: [file] });
     await act(() => { input.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(importer.start).toHaveBeenCalledWith(file, expect.objectContaining({ assist: { translateTo: 'ja', liveNotes: false, proofread: true } }));
