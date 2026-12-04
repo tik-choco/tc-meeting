@@ -40,3 +40,12 @@ it('shows dismissable fallback/error notices and does not stop another owner on 
   vi.mocked(getSpeechState).mockReturnValue({ activeId: 'another', loading: false, itemIndex: 0, fallback: false, error: null });
   act(() => render(null, root)); expect(stopSpeech).not.toHaveBeenCalled();
 });
+
+it('shows the localized outcome of the automatic persistent storage request', async () => {
+  await act(() => render(h(SettingsView, { theme: 'light', setTheme: vi.fn() }), root));
+  expect(root.querySelector('.persist-auto')).toBeNull();
+  act(() => render(null, root));
+  localStorage.setItem('tc-meeting:storage-persist-v1', JSON.stringify({ outcome: 'denied', at: 1 }));
+  await act(() => render(h(SettingsView, { theme: 'light', setTheme: vi.fn() }), root));
+  expect(root.querySelector('.persist-auto')?.textContent).toBe(translator('ja')('persistAutoDenied'));
+});
