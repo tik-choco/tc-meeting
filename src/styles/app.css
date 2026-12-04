@@ -90,6 +90,15 @@ progress { accent-color: var(--primary); max-width: 35vw; height: 8px; }
 .back-link { display: flex; align-items: center; gap: var(--space-2); font-size: .8rem; width: fit-content; color: var(--text-muted); }
 .meeting-heading { display: flex; align-items: center; gap: var(--space-4); justify-content: space-between; }
 .meeting-heading-main { flex: 1; min-width: 0; }
+.meeting-actions { justify-content: flex-end; }
+.note-share-trigger { white-space: nowrap; }
+.note-share-dialog { width: min(560px, calc(100% - 2 * var(--space-4))); max-height: 90dvh; margin: auto; color: var(--text); }
+.note-share-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+.note-share-body, .note-share-options, .note-transcript-options { display: flex; flex-direction: column; gap: var(--space-3); }
+.note-share-options, .note-transcript-options { margin: 0; min-width: 0; border: 0; padding: 0; }
+.note-share-options legend, .note-transcript-options legend { margin-bottom: var(--space-2); font-size: .85rem; font-weight: 600; }
+.note-transcript-options { margin-inline-start: var(--space-5); }
+.note-share-preview { font-family: var(--mono); }
 input.title-input { font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 650; padding: var(--space-1) 0; border-color: transparent; background: transparent; text-overflow: ellipsis; }
 input.title-input:hover { border-bottom-color: var(--border-strong); }
 .button-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
@@ -178,7 +187,7 @@ mark { background: var(--primary-soft-strong); color: var(--primary); border-rad
   .meeting-info { flex-basis: 100%; }
   .meeting-link > svg { margin-left: auto; }
   .meeting-card > button { align-self: start; margin-top: var(--space-2); }
-  .meeting-heading { align-items: start; gap: var(--space-2); }
+  .meeting-heading { flex-direction: column; align-items: stretch; gap: var(--space-2); }
   .meeting-heading .meeting-meta { font-size: .7rem; }
   .recording-bar { gap: var(--space-2); }
   .recording-bar .level-meter { width: 40px; }

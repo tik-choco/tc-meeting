@@ -16,6 +16,7 @@ import { messages, translator } from '../i18n';
 import type { Locale } from '../types';
 import { useSpeechState } from '../hooks/useSpeech';
 import { speak, stopSpeech } from '../lib/speech';
+import { storageAdd } from '../lib/mistClient';
 
 vi.mock('../hooks/useMeeting', () => ({ useMeeting: vi.fn() }));
 vi.mock('../hooks/useQueueState', () => ({ useQueueState: () => ({ pending: 0, active: 0, failed: 0, paused: false }) }));
@@ -24,6 +25,10 @@ vi.mock('../lib/session', () => ({ getQueue: vi.fn(), continueMeeting: vi.fn(), 
 vi.mock('../lib/ai/summary', () => ({ summarizeMeeting: vi.fn() }));
 vi.mock('../hooks/useSpeech', () => ({ useSpeechState: vi.fn() }));
 vi.mock('../lib/speech', () => ({ speak: vi.fn(), stopSpeech: vi.fn(), clearSpeechError: vi.fn(), getSpeechState: vi.fn(() => ({ activeId: null, loading: false, itemIndex: null, fallback: false, error: null })) }));
+vi.mock('../lib/mistClient', async importOriginal => ({
+  ...await importOriginal<typeof import('../lib/mistClient')>(),
+  storageAdd: vi.fn(),
+}));
 
 const meeting: Meeting = { id: 'm', title: 'Before', createdAt: '2026-11-16T00:00:00Z', updatedAt: '2026-11-16T00:00:00Z', durationMs: 45000, nextSeq: 1, status: 'recording', source: 'mic', language: '', keepAudio: true };
 const segment: Segment = { id: 'm:000000', meetingId: 'm', seq: 0, startMs: 0, endMs: 45000, status: 'done', text: 'Discussed budget.', edited: false, attempts: 0, mimeType: 'audio/wav', hasAudio: false };
@@ -282,4 +287,43 @@ it('guides a meeting without segments to record or import, and keeps the waiting
   await act(() => render(h(MeetingView, { id: 'm' }), root));
   expect(root.querySelector('.transcript-scroll .empty-state')).toBeNull();
   expect(root.querySelector('.empty-transcript')?.textContent).toBe('Segments will appear here as audio is saved.');
+});
+
+it('sends the reviewed snapshot only after confirmation and offers a same-origin Note link', async () => {
+  const key = 'tc-shared-meeting-note-inbox-v1';
+  vi.mocked(storageAdd).mockRejectedValueOnce(new Error('Block store unavailable'));
+  const data = useMeeting('m');
+  vi.mocked(useMeeting).mockReturnValue({
+    ...data,
+    meeting: { ...meeting, status: 'stopped', summary: { text: '## Decisions\n- Release on Friday.', createdAt: meeting.createdAt, segmentCount: 1 } },
+  });
+  const view = h(MeetingView, { id: 'm' });
+  const button = (label: string) => [...root.querySelectorAll('button')].find(element => element.textContent === label)!;
+  try {
+    await act(() => render(view, root));
+    await act(() => button('Send to Note').click());
+    expect(root.querySelector('dialog')?.open).toBe(true);
+    expect(button('Send selected content').disabled).toBe(true);
+    const decisions = [...root.querySelectorAll('dialog label')].find(label => label.textContent === 'Decisions')!;
+    await act(() => decisions.querySelector('input')!.click());
+    const preview = root.querySelector<HTMLTextAreaElement>('dialog textarea')!.value;
+    expect(preview).toContain('Release on Friday.');
+    expect(preview).not.toContain(segment.text);
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(storageAdd).not.toHaveBeenCalled();
+
+    const current = useMeeting('m');
+    vi.mocked(useMeeting).mockReturnValue({
+      ...current,
+      meeting: { ...current.meeting!, summary: { ...current.meeting!.summary!, text: '## Decisions\n- Release on Monday.' } },
+    });
+    await act(() => render(h(MeetingView, { id: 'm' }), root));
+    expect(root.querySelector<HTMLTextAreaElement>('dialog textarea')?.value).toBe(preview);
+    await act(() => button('Send selected content').click());
+    await vi.waitFor(() => expect(root.querySelector('dialog a')?.getAttribute('href')).toBe('../tc-note/'));
+    expect(root.querySelector('dialog a')?.textContent).toBe('Open Note');
+    expect(JSON.parse(localStorage.getItem(key)!).meta.items[0]).toMatchObject({ sections: ['decisions'], text: preview });
+  } finally {
+    localStorage.removeItem(key);
+  }
 });
