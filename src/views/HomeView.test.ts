@@ -93,6 +93,31 @@ describe('Home view', () => {
     await mount();
     expect(root.textContent).not.toContain(message);
   });
+  it.each(Object.keys(messages) as Locale[])('puts Start recording before both Home notices at narrow widths in %s', async locale => {
+    localStorage.setItem('tc-meeting:prefs-v1', JSON.stringify({ locale }));
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockImplementation(query => Object.assign(new EventTarget(), {
+      matches: query === '(max-width: 600px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    }));
+    try {
+      await mount();
+      const start = root.querySelector('.start-button')!;
+      const notices = Array.from(root.querySelectorAll('.home-page > .notice'));
+      const t = translator(locale);
+      expect(start.textContent).toBe(t('start'));
+      expect(notices).toHaveLength(2);
+      expect(notices[0].textContent).toContain(t('storageOnboarding'));
+      expect(notices[1].textContent).toContain(t('sttMissing'));
+      for (const notice of notices) {
+        expect(start.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      }
+    } finally {
+      matchMedia.mockRestore();
+    }
+  });
   it('renders creation, import, empty meetings and setup link with mocked integrations', async () => {
     await mount();
     expect(root.textContent).toContain('New meeting'); expect(root.textContent).toContain('Import audio or video');
