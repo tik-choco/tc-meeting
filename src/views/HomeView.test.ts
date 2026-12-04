@@ -3,6 +3,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeView } from './HomeView';
 import { LocaleProvider } from '../hooks/useLocale';
+import * as meetingsHook from '../hooks/useMeetings';
 import { deleteMeeting, listMeetings, subscribeDb } from '../lib/db';
 import { startNewMeeting } from '../lib/session';
 import { messages, translator } from '../i18n';
@@ -27,6 +28,27 @@ async function mount(onFirstRecording = vi.fn()) {
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 }
 describe('Home view', () => {
+  it('shows the meeting count only after the list loads', async () => {
+    const useMeetings = vi.spyOn(meetingsHook, 'useMeetings');
+    try {
+      useMeetings.mockReturnValue({ loading: true, items: [], error: null });
+      await mount();
+      const list = root.querySelector('.meeting-list')!;
+      expect(list.querySelector('.section-heading .count')).toBeNull();
+      expect(list.querySelector('[role="status"]')?.textContent).toBe(translator('en')('loading'));
+
+      const items = ['first', 'second'].map(id => ({
+        meeting: { id, title: id, createdAt: '2026-11-16T00:00:00Z', status: 'stopped', durationMs: 1000 } as Meeting,
+        done: 0,
+        total: 0,
+      }));
+      useMeetings.mockReturnValue({ loading: false, items, error: null });
+      await mount();
+      expect(list.querySelector('.section-heading .count')?.textContent).toBe('2');
+    } finally {
+      useMeetings.mockRestore();
+    }
+  });
   it('reopens the most recently updated saved meeting and refreshes the shortcut on deletion', async () => {
     const saved = [
       { id: 'older', title: 'Older meeting', createdAt: '2026-11-02', updatedAt: '2026-11-02', status: 'stopped', durationMs: 1000 },
