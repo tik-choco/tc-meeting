@@ -16,7 +16,7 @@ export const ja: Messages = {
   sampleAgenda: '金曜日までに議題案を共有してください。',
   firstRecordingHint: '音声認識を設定しなくても、録音して聞くことができます。', firstPlaybackHint: '「{play}」を選ぶと録音を聞けます。',
   newMeeting: '新しい会議', meeting: '会議', title: 'タイトル', language: '音声認識の言語', auto: '自動検出', source: '音声ソース', mic: 'マイク', 'mic+tab': 'マイク＋タブの音声', microphone: 'マイクデバイス', defaultMic: 'システムの既定', unnamedMic: 'マイク {number}', refreshDevices: 'マイク一覧を更新', keepAudio: '文字起こし後も音声を保存',
-  start: '録音を開始', importAudio: '音声ファイルを取り込む', importingHint: '音声・動画ファイルを扱いやすい区間に分割', importing: '取り込み中', cancel: 'キャンセル',
+  start: '録音を開始', importAudio: '音声・動画を取り込む', importingHint: '音声・動画ファイルは {importLimit} まで取り込めます。', importing: '取り込み中', cancel: 'キャンセル',
   sttReady: '文字起こしの準備ができています', sttMissing: '文字起こしには音声認識の設定が必要です。先に録音して、設定後に保存済みの音声を文字起こしできます。', configure: 'AI 設定を開く',
   reopenLatestMeeting: '最近の会議を開く', yourMeetings: '会議一覧', emptyMeetings: 'ここから会話を記録しましょう。', emptyMeetingsHint: '録音するかファイルを取り込むと、文字起こしを作成できます。', open: '会議を開く', delete: '削除', deleteConfirm: 'この会議と文字起こし、音声を削除しますか？元に戻せません。',
   progress: '{done} / {total} 区間', recording: '録音中', paused: '一時停止', stopped: '録音終了', interrupted: '中断', loading: '読み込み中…', pause: '一時停止', resume: '再開', recordingResumed: '録音を再開しました', stop: '録音を終了', continue: '録音を追加', level: 'マイク音量', tabEnded: 'タブの音声共有が終了しました。マイクの録音は継続しています。', recordingUnsupported: 'このブラウザーでは録音できません。音声ファイルは取り込めます。', liveMeeting: '録音中の会議を開く',

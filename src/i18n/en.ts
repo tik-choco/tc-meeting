@@ -16,7 +16,7 @@ export const en = {
   firstRecordingHint: 'You can record and listen without setting up speech recognition.', firstPlaybackHint: 'Select {play} to hear your recording.',
   newMeeting: 'New meeting', meeting: 'Meeting', title: 'Title', language: 'Recognition language', auto: 'Detect automatically',
   source: 'Audio source', mic: 'Microphone', 'mic+tab': 'Microphone + tab audio', microphone: 'Microphone device', defaultMic: 'System default', unnamedMic: 'Microphone {number}', refreshDevices: 'Refresh microphones', keepAudio: 'Keep audio after transcription',
-  start: 'Start recording', importAudio: 'Import audio file', importingHint: 'Audio and video files · split into manageable segments', importing: 'Importing', cancel: 'Cancel',
+  start: 'Start recording', importAudio: 'Import audio or video', importingHint: 'Audio and video files up to {importLimit}.', importing: 'Importing', cancel: 'Cancel',
   sttReady: 'Transcription is ready', sttMissing: 'Set up speech recognition to transcribe your meetings. You can record now; saved segments will be transcribed once configured.', configure: 'Open AI settings',
   reopenLatestMeeting: 'Reopen latest meeting', yourMeetings: 'Your meetings', emptyMeetings: 'Your conversations start here.', emptyMeetingsHint: 'Start a recording or import a file to create your first transcript.',
   open: 'Open meeting', delete: 'Delete', deleteConfirm: 'Delete this meeting, its transcript and audio? This cannot be undone.',
