@@ -115,6 +115,45 @@ it('shows recording state and elapsed time in the tab title', async () => {
   }
 });
 
+it('warns before closing or reloading the tab only while a recording is in progress', async () => {
+  const root = document.createElement('div');
+  const listeners = new Set<(state: RecordingState) => void>();
+  const idle: RecordingState = { phase: 'idle', meetingId: null, elapsedMs: 0, level: 0 };
+  vi.mocked(subscribeRecording).mockImplementation(listener => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  });
+  const emit = (state: RecordingState) => act(() => {
+    listeners.forEach(listener => listener(state));
+  });
+  const unload = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  savePrefs({ locale: 'en' });
+  document.body.append(root);
+
+  try {
+    await act(async () => render(<App />, root));
+    expect(unload()).toBe(false);
+
+    const recording: RecordingState = { ...idle, phase: 'recording', meetingId: 'meeting', elapsedMs: 5_000 };
+    await emit(recording);
+    expect(unload()).toBe(true);
+    await emit({ ...recording, phase: 'paused' });
+    expect(unload()).toBe(true);
+    await emit(idle);
+    expect(unload()).toBe(false);
+  } finally {
+    act(() => render(null, root));
+    root.remove();
+    vi.mocked(subscribeRecording).mockReset();
+    localStorage.clear();
+  }
+  expect(unload()).toBe(false);
+});
+
 it.each(['en', 'ja', 'zh-CN', 'zh-TW'] as const)('opens and exports the sample in %s', async locale => {
   const t = translator(locale);
   savePrefs({ locale });
