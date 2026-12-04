@@ -20,6 +20,7 @@ import { SegmentRow, validSegmentProofread, validSegmentTranslation } from '../c
 import { LiveNotesPanel } from '../components/LiveNotesPanel';
 import { SummaryPanel } from '../components/SummaryPanel';
 import { ExportMenu } from '../components/ExportMenu';
+import { MeetingNoteShare } from '../components/MeetingNoteShare';
 import { useSpeechState } from '../hooks/useSpeech';
 import { useSttStatus } from '../hooks/useSttStatus';
 import { speak, stopSpeech } from '../lib/speech';
@@ -86,7 +87,12 @@ export function MeetingView({ id, showPlaybackHint }: { id: string; showPlayback
     && segments.some(segment => segment.hasAudio && segment.status === 'pending' && !segment.edited);
   return <div class="page meeting-page">
     <a href="#/" class="back-link"><ArrowLeft size={15} />{t('back')}</a>
-    <div class="meeting-heading"><div class="meeting-heading-main"><input class="title-input" aria-label={t('title')} value={title} maxLength={300} onInput={event => setTitle(event.currentTarget.value)} onBlur={() => void saveTitle()} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} /><div class="meeting-meta"><span class={`badge status-${meeting.status}`}>{t(meeting.status)}</span>{meeting.chunkProfile === 'fast' && <span class="badge">{t('chunkFastBadge')}</span>}<time dateTime={meeting.createdAt}>{new Date(meeting.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</time><span class="clock">{formatClock(live ? recording.elapsedMs : meeting.durationMs)}</span></div></div><ExportMenu meeting={meeting} segments={segments} onError={reportError} /></div>
+    <div class="meeting-heading"><div class="meeting-heading-main"><input class="title-input" aria-label={t('title')} value={title} maxLength={300} onInput={event => setTitle(event.currentTarget.value)} onBlur={() => void saveTitle()} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} /><div class="meeting-meta"><span class={`badge status-${meeting.status}`}>{t(meeting.status)}</span>{meeting.chunkProfile === 'fast' && <span class="badge">{t('chunkFastBadge')}</span>}<time dateTime={meeting.createdAt}>{new Date(meeting.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</time><span class="clock">{formatClock(live ? recording.elapsedMs : meeting.durationMs)}</span></div></div>
+      <div class="button-row meeting-actions">
+        <MeetingNoteShare meeting={meeting} segments={segments} />
+        <ExportMenu meeting={meeting} segments={segments} onError={reportError} />
+      </div>
+    </div>
     {needsSpeechSetup && <div class="notice"><span>
       {t('savedAudioNeedsSetup')}
       <span class="notice-action"><a href={routeHash({ page: 'settings', returnMeetingId: id })}>{t('setUpSpeechRecognition')}</a></span>
