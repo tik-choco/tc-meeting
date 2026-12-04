@@ -36,6 +36,7 @@ describe('Home view', () => {
       const list = root.querySelector('.meeting-list')!;
       expect(list.querySelector('.section-heading .count')).toBeNull();
       expect(list.querySelector('[role="status"]')?.textContent).toBe(translator('en')('loading'));
+      expect(root.textContent).not.toContain(translator('en')('firstUsePurpose'));
 
       const items = ['first', 'second'].map(id => ({
         meeting: { id, title: id, createdAt: '2026-11-16T00:00:00Z', status: 'stopped', durationMs: 1000 } as Meeting,
@@ -133,6 +134,8 @@ describe('Home view', () => {
     const onFirstRecording = vi.fn();
     await mount(onFirstRecording);
     const start = root.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const purpose = translator(locale)('firstUsePurpose');
+    expect(Array.from(start.form!.querySelectorAll('p')).filter(p => p.textContent === purpose)).toHaveLength(1);
     expect(start.previousElementSibling?.textContent).toBe(translator(locale)('firstRecordingHint'));
     await act(async () => { root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     expect(onFirstRecording).toHaveBeenCalledWith('new-meeting');
@@ -145,6 +148,7 @@ describe('Home view', () => {
     const onFirstRecording = vi.fn();
     await mount(onFirstRecording);
     expect(root.textContent).not.toContain(translator('en')('firstRecordingHint'));
+    expect(root.textContent).not.toContain(translator('en')('firstUsePurpose'));
     await act(async () => { root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     expect(onFirstRecording).not.toHaveBeenCalled();
   });

@@ -14,6 +14,7 @@ export const ja: Messages = {
   sampleAudioLanguage: '音声は英語です。',
   sampleKickoff: 'プロジェクトのキックオフにご参加いただき、ありがとうございます。',
   sampleAgenda: '金曜日までに議題案を共有してください。',
+  firstUsePurpose: '今すぐ録音や音声の取り込みができ、AIを設定すると文字起こしや議事録の作成ができます。',
   firstRecordingHint: '音声認識を設定しなくても、録音して聞くことができます。', firstPlaybackHint: '「{play}」を選ぶと録音を聞けます。',
   newMeeting: '新しい会議', meeting: '会議', title: 'タイトル', language: '音声認識の言語', auto: '自動検出', source: '音声ソース', mic: 'マイク', 'mic+tab': 'マイク＋タブの音声', microphone: 'マイクデバイス', defaultMic: 'システムの既定', unnamedMic: 'マイク {number}', refreshDevices: 'マイク一覧を更新', keepAudio: '文字起こし後も音声を保存',
   tabAudioHint: '共有画面で録音したいタブを選び、タブの音声を共有するオプションが表示されたらオンにしてください。',
