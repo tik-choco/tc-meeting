@@ -19,7 +19,7 @@ export const en = {
   tabAudioHint: 'In the share picker, select the tab you want to record and turn on tab audio if the option is available.',
   tabAudioUnavailable: 'Tab audio capture is unavailable in this browser. Use your microphone to record.',
   start: 'Start recording', importAudio: 'Import audio or video', importingHint: 'Audio and video files up to {importLimit}.', importing: 'Importing', cancel: 'Cancel',
-  sttReady: 'Transcription is ready', sttMissing: 'Set up speech recognition to transcribe your meetings. You can record now; saved segments will be transcribed once configured.', configure: 'Open AI settings',
+  sttReady: 'Transcription is ready', sttMissing: 'You can record now and set up speech recognition later for transcription. Once configured, it can transcribe your saved audio.', configure: 'Open AI settings',
   reopenLatestMeeting: 'Reopen latest meeting', yourMeetings: 'Your meetings', emptyMeetings: 'Your conversations start here.', emptyMeetingsHint: 'Start a recording or import a file to create your first transcript.',
   open: 'Open meeting', delete: 'Delete', deleteConfirm: 'Delete this meeting, its transcript and audio? This cannot be undone.',
   progress: '{done} / {total} segments', recording: 'Recording', paused: 'Paused', stopped: 'Stopped', interrupted: 'Interrupted',
