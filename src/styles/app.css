@@ -11,6 +11,9 @@ button.primary:hover { background: var(--primary-hover); }
 .danger-button { color: var(--danger-text); background: var(--danger-soft); border-color: var(--danger-border); }
 .danger-text { color: var(--danger-text); }
 .icon-button { padding: var(--space-2); width: 36px; height: 36px; flex: none; }
+@media (pointer: coarse) {
+  .icon-button { min-width: 44px; min-height: 44px; }
+}
 .app-tab { border: none; }
 .app-header-brand:hover { text-decoration: none; }
 .app-main { scrollbar-gutter: stable; }
