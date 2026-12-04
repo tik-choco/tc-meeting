@@ -13,6 +13,7 @@ import { splitAudioFile, validateImportSize } from "./audio/fileImport";
 import { holdWakeLock } from "./audio/wakeLock";
 import { pickRecorderMimeType } from "./audio/mime";
 import { transcribe } from "./ai/stt";
+import { requestPersistentStorageOnce } from "./storagePersist";
 
 export type RecordingPhase = "idle" | "starting" | "recording" | "paused" | "stopping";
 export type RecordingState = { phase: RecordingPhase; meetingId: string | null; elapsedMs: number; level: number; error?: AppError; tabEnded?: boolean };
@@ -228,7 +229,7 @@ export async function stopRecording(): Promise<void> {
     try { await current.chain; } catch (error) { failure ??= error; }
     try {
       const meeting = await updateMeeting(current.meetingId, value => ({ ...value, status: "stopped", updatedAt: timestamp() }));
-      if (meeting) state = { ...state, elapsedMs: meeting.durationMs };
+      if (meeting) { state = { ...state, elapsedMs: meeting.durationMs }; void requestPersistentStorageOnce(); }
     } catch (error) { failure ??= error; }
     finally {
       try { release(current); } catch (error) { failure ??= error; }
@@ -262,7 +263,7 @@ export async function importAudioFile(file: File, opts: { title: string; languag
     if (!(error instanceof AppError && error.code === "aborted") && !(error instanceof DOMException && error.name === "AbortError")) failure = error;
   } finally {
     try { await timeline.chain; } catch (error) { failure ??= error; }
-    try { await updateMeeting(meeting.id, current => ({ ...current, status: "stopped", updatedAt: timestamp() })); }
+    try { await updateMeeting(meeting.id, current => ({ ...current, status: "stopped", updatedAt: timestamp() })); void requestPersistentStorageOnce(); }
     finally { releaseRec(); }
   }
   if (failure) throw asError(failure);
