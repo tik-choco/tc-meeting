@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { App } from './app';
 import { initSession, startNewMeeting } from './lib/session';
 import { savePrefs } from './lib/prefs';
+import { translator } from './i18n';
 
 vi.mock('./lib/session', () => ({
   initSession: vi.fn(),
@@ -63,6 +64,56 @@ it('retries startup once while pending and preserves the Home title', async () =
     });
     expect(startNewMeeting).toHaveBeenCalledWith(expect.objectContaining({ title: 'Planning meeting' }));
   } finally {
+    act(() => render(null, root));
+    root.remove();
+    localStorage.clear();
+    history.replaceState(null, '', '#/');
+  }
+});
+
+it.each(['en', 'ja', 'zh-CN', 'zh-TW'] as const)('opens and exports the sample in %s', async locale => {
+  const t = translator(locale);
+  savePrefs({ locale });
+  const root = document.createElement('div');
+  document.body.append(root);
+  const download = vi.spyOn(URL, 'createObjectURL');
+  const calls = vi.mocked(startNewMeeting).mock.calls.length;
+
+  try {
+    await act(async () => render(<App />, root));
+    const sample = await vi.waitFor(() => {
+      const link = root.querySelector<HTMLAnchorElement>('a[href="#/sample"]');
+      expect(link?.textContent).toBe(t('openSampleMeeting'));
+      return link!;
+    });
+    expect(root.querySelector<HTMLButtonElement>('.start-button')?.disabled).toBe(false);
+
+    await act(() => {
+      sample.click();
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(root.querySelector('h1')?.textContent).toBe(t('sampleMeeting'));
+    expect(root.querySelector('audio[controls]')?.getAttribute('src')).toMatch(/\.mp3$/);
+    expect(root.textContent).toContain(t('sampleKickoff'));
+
+    await act(() => {
+      const search = root.querySelector<HTMLInputElement>('input[type="search"]')!;
+      search.value = t('sampleAgenda');
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(root.textContent).toContain(t('sampleAgenda'));
+    expect(root.textContent).not.toContain(t('sampleKickoff'));
+
+    await act(() => root.querySelectorAll<HTMLButtonElement>('.export-options button')[0].click());
+    const blob = download.mock.calls[0][0] as Blob;
+    expect(blob.type).toBe('text/markdown;charset=utf-8');
+    const markdown = await blob.text();
+    expect(markdown).toContain(`# ${t('sampleMeeting')}`);
+    expect(markdown).toContain(t('sampleKickoff'));
+    expect(markdown).toContain(t('sampleAgenda'));
+    expect(startNewMeeting).toHaveBeenCalledTimes(calls);
+  } finally {
+    download.mockRestore();
     act(() => render(null, root));
     root.remove();
     localStorage.clear();

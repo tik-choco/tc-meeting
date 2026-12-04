@@ -187,3 +187,7 @@ mark { background: var(--primary-soft-strong); color: var(--primary); border-rad
   .segment { padding: var(--space-3) var(--space-4); }
   .global-notices { padding-left: var(--space-3); padding-right: var(--space-3); }
 }
+
+.sample-audio audio { display: block; max-width: 100%; }
+.sample-audio p { margin-top: var(--space-2); }
+.sample-segment { padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border); }
