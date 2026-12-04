@@ -16,6 +16,8 @@ export const en = {
   firstRecordingHint: 'You can record and listen without setting up speech recognition.', firstPlaybackHint: 'Select {play} to hear your recording.',
   newMeeting: 'New meeting', meeting: 'Meeting', title: 'Title', language: 'Recognition language', auto: 'Detect automatically',
   source: 'Audio source', mic: 'Microphone', 'mic+tab': 'Microphone + tab audio', microphone: 'Microphone device', defaultMic: 'System default', unnamedMic: 'Microphone {number}', refreshDevices: 'Refresh microphones', keepAudio: 'Keep audio after transcription',
+  tabAudioHint: 'In the share picker, select the tab you want to record and turn on tab audio if the option is available.',
+  tabAudioUnavailable: 'Tab audio capture is unavailable in this browser. Use your microphone to record.',
   start: 'Start recording', importAudio: 'Import audio or video', importingHint: 'Audio and video files up to {importLimit}.', importing: 'Importing', cancel: 'Cancel',
   sttReady: 'Transcription is ready', sttMissing: 'Set up speech recognition to transcribe your meetings. You can record now; saved segments will be transcribed once configured.', configure: 'Open AI settings',
   reopenLatestMeeting: 'Reopen latest meeting', yourMeetings: 'Your meetings', emptyMeetings: 'Your conversations start here.', emptyMeetingsHint: 'Start a recording or import a file to create your first transcript.',

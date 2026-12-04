@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useId, useState } from 'preact/hooks';
 import { RefreshCw } from 'lucide-preact';
 import { listMicDevices } from '../lib/audio/capture';
 import type { CaptureSource } from '../types';
@@ -26,9 +26,19 @@ export function TranslationSelect({ value, onChange }: { value: string; onChange
 }
 export function SourceSelect({ value, onChange }: { value: CaptureSource; onChange(value: CaptureSource): void }) {
   const { t } = useLocale();
+  const sourceId = useId();
+  const hintId = `${sourceId}-hint`;
   const tabAvailable = typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+  const hint = !tabAvailable ? t('tabAudioUnavailable') : value === 'mic+tab' ? t('tabAudioHint') : undefined;
   useEffect(() => { if (!tabAvailable && value === 'mic+tab') onChange('mic'); }, [tabAvailable, value]);
-  return <label class="field"><span>{t('source')}</span><select value={tabAvailable ? value : 'mic'} onChange={event => onChange(event.currentTarget.value as CaptureSource)}><option value="mic">{t('mic')}</option>{tabAvailable && <option value="mic+tab">{t('mic+tab')}</option>}</select></label>;
+  return <div class="field">
+    <label for={sourceId}>{t('source')}</label>
+    <select id={sourceId} aria-describedby={hint ? hintId : undefined} value={tabAvailable ? value : 'mic'} onChange={event => onChange(event.currentTarget.value as CaptureSource)}>
+      <option value="mic">{t('mic')}</option>
+      {tabAvailable && <option value="mic+tab">{t('mic+tab')}</option>}
+    </select>
+    {hint && <span id={hintId}>{hint}</span>}
+  </div>;
 }
 export function MicSelect({ value, onChange }: { value: string; onChange(value: string): void }) {
   const { t } = useLocale();
