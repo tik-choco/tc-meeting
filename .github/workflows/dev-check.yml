@@ -1,0 +1,47 @@
+name: Dev check (latest mistlib)
+
+# Early warning for the development line: installs the newest mistlib and
+# mistlib-web on top of the lockfile, then type-checks, builds and tests.
+# It never publishes anything.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  latest-mistlib:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          check-latest: true
+          cache: npm
+
+      - name: Install dependencies (locked versions)
+        run: npm ci
+
+      - name: Install latest mistlib
+        run: npm install --no-save --legacy-peer-deps @tik-choco/mistlib-web@latest @tik-choco/mistlib@latest
+
+      - name: Show installed versions
+        run: |
+          node -p "'mistlib ' + require('@tik-choco/mistlib/package.json').version"
+          node -p "'mistlib-web ' + require('@tik-choco/mistlib-web/package.json').version"
+
+      - name: Type check
+        run: npx tsc -b
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test

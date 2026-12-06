@@ -1,33 +1,36 @@
 name: Deploy to GitHub Pages
 
+# Published builds use only the dependency versions pinned in package-lock.json
+# (npm ci). Nothing is published unless the tests and the build pass, so a
+# failure leaves the currently published version in place.
+
 on:
   push:
     branches:
       - main
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * *'
+    inputs:
+      ref:
+        description: 'Commit SHA, tag or branch to rebuild and publish again (default: the selected branch). To roll back, use the commit shown in the published version.json.'
+        required: false
+        type: string
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     env:
       VITE_BASE_PATH: /tc-meeting/
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -36,19 +39,37 @@ jobs:
           check-latest: true
           cache: npm
 
-      - name: Install dependencies
+      - name: Install dependencies (locked versions)
         run: npm ci
+
+      - name: Test
+        run: npm test
 
       - name: Build
         run: npm run build
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Check recorded versions
+        run: |
+          cat dist/version.json
+          node scripts/check-version.mjs
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
       - name: Deploy to GitHub Pages
         id: deployment
