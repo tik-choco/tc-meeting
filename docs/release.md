@@ -9,7 +9,9 @@
 
 ## 開発版の確認
 
-`Dev check (latest mistlib)` が最新の mistlib と mistlib-web を入れて型チェック・ビルド・テストを動かす (毎日と手動)。公開はしない。通ったら package.json と lock の版を上げる変更を main に入れる。
+`Dev check (latest mistlib)` が最新の mistlib と mistlib-web (プレリリースを含む) に差し替えて型チェック・ビルド・テストを動かす (毎日と手動)。公開はしない。
+
+mistlib、mistlib-web、mistai は `@tik-choco/mistseed` が固定する版と同じ版に固定する。別の版にすると2組入り、通信と保存が別のエンジンに分かれる。版を上げるときは mistseed と一緒に上げ、`npm ls @tik-choco/mistlib @tik-choco/mistlib-web @tik-choco/mistai` で各1組だけと確かめる。
 
 ## 直前の安定版に戻す
 

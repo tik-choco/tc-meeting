@@ -46,6 +46,9 @@ export default defineConfig(({ mode }) => {
     // (e.g. extra git worktrees) would otherwise be picked up and re-run.
     exclude: ['**/node_modules/**', '**/dist/**', '**/.*/**'],
     environment: 'happy-dom',
+    // mistseed imports mistlib-web; run it through Vite so vi.mock and the
+    // MISTLIB_LOCAL alias reach that import as well.
+    server: { deps: { inline: [/@tik-choco\/mistseed/] } },
     // Node 22+ ships an experimental global localStorage that otherwise
     // shadows happy-dom's implementation (missing e.g. .clear()).
     execArgv: ['--no-experimental-webstorage'],

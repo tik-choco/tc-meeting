@@ -1,8 +1,8 @@
 name: Dev check (latest mistlib)
 
 # Early warning for the development line: installs the newest mistlib and
-# mistlib-web on top of the lockfile, then type-checks, builds and tests.
-# It never publishes anything.
+# mistlib-web (prereleases included) on top of the lockfile, then type-checks,
+# builds and tests. It never publishes anything.
 
 on:
   workflow_dispatch:
@@ -30,12 +30,28 @@ jobs:
         run: npm ci
 
       - name: Install latest mistlib
-        run: npm install --no-save --legacy-peer-deps @tik-choco/mistlib-web@latest @tik-choco/mistlib@latest
+        # mistseed pins both packages exactly, so npm install would nest a second,
+        # pinned copy under it and the shared node would keep using that one.
+        # Replace the contents of the single installed copy instead.
+        run: |
+          for name in mistlib mistlib-web; do
+            version=$(npm view "@tik-choco/$name" versions --json | node -p '[JSON.parse(fs.readFileSync(0, "utf8"))].flat().at(-1)')
+            archive=$(npm pack --silent --pack-destination "$RUNNER_TEMP" "@tik-choco/$name@$version")
+            rm -rf "node_modules/@tik-choco/$name"
+            mkdir "node_modules/@tik-choco/$name"
+            tar -xzf "$RUNNER_TEMP/$archive" --strip-components=1 -C "node_modules/@tik-choco/$name"
+          done
+
+      - name: Check that only one engine is installed
+        run: |
+          copies=$(find node_modules -type d \( -path '*/@tik-choco/mistlib' -o -path '*/@tik-choco/mistlib-web' \))
+          echo "$copies"
+          test "$(echo "$copies" | wc -l)" -eq 2
 
       - name: Show installed versions
         run: |
-          node -p "'mistlib ' + require('@tik-choco/mistlib/package.json').version"
-          node -p "'mistlib-web ' + require('@tik-choco/mistlib-web/package.json').version"
+          node -p "'mistlib ' + require('./node_modules/@tik-choco/mistlib/package.json').version"
+          node -p "'mistlib-web ' + require('./node_modules/@tik-choco/mistlib-web/package.json').version"
 
       - name: Type check
         run: npx tsc -b
